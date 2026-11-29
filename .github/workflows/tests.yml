@@ -1,0 +1,89 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phpunit:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.2', '8.3', '8.4', '8.5']
+
+    env:
+      # ProcessWire version to test against (branch or tag of processwire/processwire)
+      PW_REF: master
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: processwire
+      DB_USER: root
+      DB_PASS: root
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - name: Check out ProcessWire
+        uses: actions/checkout@v4
+        with:
+          repository: processwire/processwire
+          ref: ${{ env.PW_REF }}
+          path: processwire
+
+      # the test bootstrap loads ../../../../index.php, so the module has to live
+      # exactly in site/modules/FrontendForms of the ProcessWire installation
+      - name: Check out FrontendForms
+        uses: actions/checkout@v4
+        with:
+          path: processwire/site/modules/FrontendForms
+
+      - name: Set up PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, gd, mbstring, zip, ctype, fileinfo, intl, openssl, dom, pdo_mysql
+          ini-values: memory_limit=-1
+          coverage: none
+          tools: composer:v2
+
+      - name: Install ProcessWire site
+        run: bash processwire/site/modules/FrontendForms/.github/ci/install-processwire.sh processwire
+
+      - name: Install PHPUnit 10 (PHP 8.1)
+        # PHPUnit 11 needs PHP >= 8.2, so PHP 8.1 runs the suite with PHPUnit 10.5
+        if: matrix.php == '8.1'
+        working-directory: processwire/site/modules/FrontendForms
+        run: composer require --dev "phpunit/phpunit:^10.5" --update-with-all-dependencies --no-interaction --no-progress
+
+      - name: Install PHPUnit 11
+        if: matrix.php != '8.1'
+        working-directory: processwire/site/modules/FrontendForms
+        run: composer install --no-interaction --no-progress
+
+      - name: Run tests
+        working-directory: processwire/site/modules/FrontendForms
+        run: vendor/bin/phpunit --no-progress
