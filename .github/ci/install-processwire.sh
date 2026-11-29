@@ -21,7 +21,8 @@ DB_USER="${DB_USER:-root}"
 DB_PASS="${DB_PASS:-root}"
 
 mysql_cmd() {
-    mysql --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" --password="$DB_PASS" "$@"
+    # password via MYSQL_PWD: avoids the "Using a password on the command line" warning
+    MYSQL_PWD="$DB_PASS" mysql --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" "$@"
 }
 
 echo "::group::Create site from site-blank profile"
@@ -38,9 +39,9 @@ echo "::endgroup::"
 
 echo "::group::Import database"
 mysql_cmd -e "DROP DATABASE IF EXISTS \`$DB_NAME\`; CREATE DATABASE \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
-# same order as the ProcessWire installer: core schema first, then the site profile
-mysql_cmd "$DB_NAME" < "$PW_DIR/wire/core/install.sql"
-mysql_cmd "$DB_NAME" < "$PW_DIR/site/install/install.sql"
+# import the core schema and the site profile the same way as the ProcessWire installer
+# (the mysql client fails on MySQL 8 because of the "--- WireDatabaseBackup" comment lines)
+php "$(dirname "$0")/import-sql.php" "$PW_DIR"
 echo "::endgroup::"
 
 echo "::group::Write site/config.php"
