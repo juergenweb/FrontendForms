@@ -7,6 +7,8 @@ namespace FrontendForms\Tests\Unit;
 use FrontendForms\Language;
 use PHPUnit\Framework\TestCase;
 
+use function ProcessWire\wire;
+
 /**
  * Unit tests for Language.
  *
@@ -74,7 +76,7 @@ final class LanguageTest extends TestCase
     {
         $field = new Language('language');
 
-        if (count($field->wire('languages')) <= 1) {
+        if (count($field->wire('languages') ?? []) <= 1) {
             $this->assertSame('', $field->renderLanguage());
         } else {
             $this->markTestSkipped('This installation has more than one language configured.');
@@ -90,7 +92,7 @@ final class LanguageTest extends TestCase
         $field = new Language('language');
         $languages = $field->wire('languages');
 
-        if (count($languages) <= 1) {
+        if (count($languages ?? []) <= 1) {
             $this->markTestSkipped('This installation has only one language configured.');
         }
 
@@ -111,7 +113,7 @@ final class LanguageTest extends TestCase
         $field = new Language('language');
         $languages = $field->wire('languages');
 
-        if (count($languages) <= 1) {
+        if (count($languages ?? []) <= 1) {
             $this->markTestSkipped('This installation has only one language configured.');
         }
 
@@ -134,7 +136,7 @@ final class LanguageTest extends TestCase
         $field = new Language('language');
         $languages = $field->wire('languages');
 
-        if (count($languages) <= 1) {
+        if (count($languages ?? []) <= 1) {
             $this->markTestSkipped('This installation has only one language configured.');
         }
 
@@ -174,7 +176,7 @@ final class LanguageTest extends TestCase
         $field = new Language('language');
         $languages = $field->wire('languages');
 
-        if (count($languages) <= 1) {
+        if (count($languages ?? []) <= 1) {
             $this->markTestSkipped('This installation has only one language configured.');
         }
 
@@ -201,5 +203,27 @@ final class LanguageTest extends TestCase
             '/value="' . $userLangId . '"[^>]*selected/',
             $out
         );
+    }
+
+    /**
+     * 9) Without the LanguageSupport module there is no $languages API variable
+     * (and no $user->language): constructing and rendering the field must not
+     * fail - it renders an empty string like on a single-language site.
+     * Simulated by removing the $languages API variable temporarily, so this
+     * runs on every installation.
+     */
+    public function testWorksWithoutLanguageSupportModule(): void
+    {
+        $fuel = wire()->fuel();
+        $languages = wire('languages');
+        $fuel->set('languages', null);
+        try {
+            $field = new Language('language');
+
+            $this->assertNotEmpty($field->getLabel()->getText());
+            $this->assertSame('', $field->renderLanguage());
+        } finally {
+            $fuel->set('languages', $languages);
+        }
     }
 }

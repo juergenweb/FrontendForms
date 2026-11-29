@@ -163,7 +163,6 @@ final class FileUploadHandler
             };
 
             if ($rotated !== null && $rotated !== $image) {
-                imagedestroy($image);
                 $image = $rotated;
             }
         }
@@ -184,7 +183,6 @@ final class FileUploadHandler
             default => null,
         };
 
-        imagedestroy($image);
     }
 
     /**

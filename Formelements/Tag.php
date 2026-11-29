@@ -632,7 +632,8 @@ abstract class Tag extends Wire
      */
     protected function getServerMethod(): array
     {
-        return ($_SERVER['REQUEST_METHOD'] === 'POST') ? $_POST : $_GET;
+        // REQUEST_METHOD is not set outside a web request (CLI, cron, tests)
+        return (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') ? $_POST : $_GET;
     }
 
 }

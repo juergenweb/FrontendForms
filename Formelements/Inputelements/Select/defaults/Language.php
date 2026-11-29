@@ -34,11 +34,15 @@ class Language extends Select
     {
         parent::__construct($id);
 
-        $this->user_lang_id = $this->user->language->id;
+        // without the LanguageSupport module there is neither $languages nor $user->language
+        $languages = $this->wire('languages');
+        if ($languages && $this->user->language) {
+            $this->user_lang_id = (int) $this->user->language->id;
+        }
         $this->setLabel($this->_('Language'));
 
         $languageIDs = [];
-        foreach ($this->wire('languages') as $lang) {
+        foreach ($languages ?? [] as $lang) {
             $languageIDs[] = $lang->id;
             $title = $lang->title instanceof LanguagesPageFieldValue
                 ? $lang->title->getLanguageValue($this->user_lang_id)
@@ -65,12 +69,14 @@ class Language extends Select
     /**
      * Render the language select input field
      * Render it only if it is a multi-language site, otherwise output only an empty string
+     * (also if the LanguageSupport module is not installed at all)
      * @return string
      * @throws WireException
      */
     public function ___renderLanguage(): string
     {
-        if (count($this->wire('languages')) > 1) {
+        $languages = $this->wire('languages');
+        if ($languages && count($languages) > 1) {
             $this->setDefaultValue($this->fixed_lang_id ?? $this->user_lang_id);
             return parent::renderSelect();
         }

@@ -89,7 +89,8 @@ class FormHelper
     public static function simplifyMultiFileArray(array $files = []): array
     {
         $sFiles = [];
-        if (is_array($files) && $files['error'] != '4') {
+        // an empty array (no upload field submitted) has no 'error' key
+        if (isset($files['error']) && $files['error'] != '4') {
             foreach ($files as $key => $file) {
                 foreach ($file as $index => $attr) {
                     $sFiles[$index][$key] = $attr;

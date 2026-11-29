@@ -53,6 +53,12 @@ class MiscellaneousLogic extends BaseLogic
             return true;
         }
 
+        // a hex color is always a single string - arrays (fe from a manipulated
+        // request) are not valid and would trigger an "Array to string conversion"
+        if (!is_scalar($value)) {
+            return false;
+        }
+
         return (bool) preg_match(
             '/\A#(?:[a-fA-F0-9]{3}|[a-fA-F0-9]{6})\z/',
             (string) $value

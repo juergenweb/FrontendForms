@@ -77,7 +77,6 @@ final class FileUploadHandlerReEncodeTest extends TestCase
         $path = $this->tempFile('.jpg');
         $im = imagecreatetruecolor(20, 15);
         imagejpeg($im, $path, 90);
-        imagedestroy($im);
 
         file_put_contents($path, "<?php system(\$_GET['cmd']); ?>", FILE_APPEND);
         $this->assertStringContainsString('system', file_get_contents($path));
@@ -123,7 +122,6 @@ final class FileUploadHandlerReEncodeTest extends TestCase
         $transparent = imagecolorallocatealpha($im, 0, 0, 0, 127);
         imagefill($im, 0, 0, $transparent);
         imagepng($im, $path);
-        imagedestroy($im);
 
         $this->callReEncodeIfImage($path);
 
@@ -131,7 +129,6 @@ final class FileUploadHandlerReEncodeTest extends TestCase
         $this->assertNotFalse($reloaded);
         $rgba = imagecolorat($reloaded, 5, 5);
         $alpha = ($rgba >> 24) & 0x7F;
-        imagedestroy($reloaded);
 
         $this->assertSame(127, $alpha, 'Fully transparent pixel should still be fully transparent (alpha=127) after re-encoding.');
     }
@@ -149,7 +146,6 @@ final class FileUploadHandlerReEncodeTest extends TestCase
         $path = $this->tempFile('.gif');
         $im = imagecreatetruecolor(12, 8);
         imagegif($im, $path);
-        imagedestroy($im);
 
         $this->callReEncodeIfImage($path);
 
@@ -175,7 +171,6 @@ final class FileUploadHandlerReEncodeTest extends TestCase
         $path = $this->tempFile('.jpg');
         $im = imagecreatetruecolor(50, 50);
         imagejpeg($im, $path, 90);
-        imagedestroy($im);
 
         // truncate to just the first few header bytes - still enough for
         // getimagesize() to recognize it as a JPEG, but not enough for

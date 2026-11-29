@@ -2176,3 +2176,27 @@ There were some errors in alert box texts in the German translations that have b
 ### Deprecated
 - `Form::removeTemplateSession()` / `MailTemplateRenderer::removeTemplateSession()` - no longer needed,
   kept for backwards compatibility.
+
+## [3.0.5] unreleased
+
+### Fixed
+- `Language` select field: no more `TypeError` if the LanguageSupport module is not installed
+  (`$user->language` and `$languages` do not exist then). The field renders an empty string, like
+  on a single-language site.
+- `Tag::getServerMethod()` no longer emits "Undefined array key REQUEST_METHOD" outside a web
+  request (CLI, cron jobs, tests).
+- `FormHelper::simplifyMultiFileArray()` no longer emits "Undefined array key error" for an empty array.
+- Validation rule `checkHex`: an array value (fe from a manipulated request) no longer triggers
+  "Array to string conversion"; it is simply invalid.
+- Captcha images: a missing image file no longer emits a `getimagesize()` warning before the
+  "could not be read" exception.
+
+### Changed
+- Removed all `imagedestroy()` calls. The function has no effect since PHP 8.0 and is deprecated
+  in PHP 8.5.
+
+### Tests
+- New GitHub Actions workflow runs the test suite on PHP 8.1, 8.2, 8.3, 8.4 and 8.5.
+- `FileLogicTest` creates the files it needs (fe `malicious.php`, `fake.php`) as temporary files
+  instead of referring to fixture files that did not exist - some tests passed only because the
+  file was missing. `PasswordLogicTest` declares its `$logic` property (dynamic property deprecation).

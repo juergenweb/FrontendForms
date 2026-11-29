@@ -131,7 +131,8 @@ abstract class AbstractImageCaptcha extends AbstractCaptcha
      */
     protected function resizeImage(string $file, int $w, int $h, bool $crop = false): GdImage
     {
-        $size = getimagesize($file);
+        // check the file first: getimagesize() emits a warning for a missing file
+        $size = is_file($file) ? getimagesize($file) : false;
 
         if ($size === false) {
             throw new \RuntimeException('The captcha image "' . $file . '" could not be read.');
@@ -219,7 +220,6 @@ abstract class AbstractImageCaptcha extends AbstractCaptcha
         // output the final image
         header('Content-Type: image/png');
         imagepng($img, null, 0, PNG_NO_FILTER);
-        imagedestroy($img);
     }
 
     /**

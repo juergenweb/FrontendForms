@@ -17,6 +17,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class PasswordLogicTest extends TestCase
 {
+    private PasswordLogic $logic;
+
     /**
      * Create a PasswordLogic instance shared across all tests.
      */

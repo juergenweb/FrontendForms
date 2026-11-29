@@ -52,6 +52,22 @@ final class FileLogicTest extends TestCase
     }
 
     /**
+     * Create a temporary file with the given name and content (in its own temp
+     * upload directory, removed again in tearDown()). Used instead of fixture
+     * files that must not live in the repository, fe files with a .php extension.
+     *
+     * @return string Absolute path to the file.
+     * @throws RandomException
+     */
+    private function createTempFile(string $name, string $content): string
+    {
+        $path = $this->makeUploadDir() . $name;
+        file_put_contents($path, $content);
+
+        return $path;
+    }
+
+    /**
      * Create a Form mock that returns the given upload path.
      */
     private function makeFormMock(string $uploadPath): Form
@@ -1227,12 +1243,13 @@ final class FileLogicTest extends TestCase
      */
     public function testFailedUploadIsIgnoredInSingleFileSizeValidation(): void
     {
+        $largeFile = $this->createTempFile('large.jpg', (string) file_get_contents(__DIR__ . '/fixtures/900kb.jpg'));
         $_FILES['upload'] = [
             'name' => 'large.jpg',
             'type' => 'image/jpeg',
-            'tmp_name' => __DIR__ . '/fixtures/large.jpg',
+            'tmp_name' => $largeFile,
             'error' => UPLOAD_ERR_PARTIAL,
-            'size' => filesize(__DIR__ . '/fixtures/large.jpg'),
+            'size' => filesize($largeFile),
         ];
 
         $fileHelper = new FileHelper();
@@ -1547,12 +1564,13 @@ final class FileLogicTest extends TestCase
      */
     public function testFailedUploadIsIgnoredInExtensionValidation(): void
     {
+        $phpFile = $this->createTempFile('malicious.php', '<?php echo "test"; ?>');
         $_FILES['upload'] = [
             'name' => 'malicious.php',
             'type' => 'application/x-httpd-php',
-            'tmp_name' => __DIR__ . '/fixtures/malicious.php',
+            'tmp_name' => $phpFile,
             'error' => UPLOAD_ERR_PARTIAL,
-            'size' => filesize(__DIR__ . '/fixtures/malicious.php'),
+            'size' => filesize($phpFile),
         ];
 
         $fileHelper = new FileHelper();
@@ -2041,17 +2059,18 @@ final class FileLogicTest extends TestCase
      */
     public function testMimeTypeValidationIgnoresFailedUploadsInMixedUpload(): void
     {
+        $phpFile = $this->createTempFile('malicious.php', '<?php echo "test"; ?>');
         $_FILES['upload'] = [
             'name' => ['sample.jpg', 'malicious.php'],
             'type' => ['image/jpeg', 'application/x-httpd-php'],
             'tmp_name' => [
                 __DIR__ . '/fixtures/sample.jpg',
-                __DIR__ . '/fixtures/malicious.php',
+                $phpFile,
             ],
             'error' => [UPLOAD_ERR_OK, UPLOAD_ERR_PARTIAL],
             'size' => [
                 filesize(__DIR__ . '/fixtures/sample.jpg'),
-                filesize(__DIR__ . '/fixtures/malicious.php'),
+                filesize($phpFile),
             ],
         ];
 
@@ -2074,17 +2093,18 @@ final class FileLogicTest extends TestCase
      */
     public function testFileExtensionValidationIgnoresFailedUploadsInMixedUpload(): void
     {
+        $phpFile = $this->createTempFile('malicious.php', '<?php echo "test"; ?>');
         $_FILES['upload'] = [
             'name' => ['sample.jpg', 'malicious.php'],
             'type' => ['image/jpeg', 'application/x-httpd-php'],
             'tmp_name' => [
                 __DIR__ . '/fixtures/sample.jpg',
-                __DIR__ . '/fixtures/malicious.php',
+                $phpFile,
             ],
             'error' => [UPLOAD_ERR_OK, UPLOAD_ERR_PARTIAL],
             'size' => [
                 filesize(__DIR__ . '/fixtures/sample.jpg'),
-                filesize(__DIR__ . '/fixtures/malicious.php'),
+                filesize($phpFile),
             ],
         ];
 
@@ -2206,12 +2226,13 @@ final class FileLogicTest extends TestCase
      */
     public function testMismatchingExtensionAndMimeTypeReturnsFalse(): void
     {
+        $fakePhpFile = $this->createTempFile('fake.php', (string) file_get_contents(__DIR__ . '/fixtures/sample.jpg'));
         $_FILES['upload'] = [
             'name' => ['fake.php'],
             'type' => ['image/jpg'],
-            'tmp_name' => [__DIR__ . '/fixtures/fake.php'],
+            'tmp_name' => [$fakePhpFile],
             'error' => [UPLOAD_ERR_OK],
-            'size' => [filesize(__DIR__ . '/fixtures/fake.php')],
+            'size' => [filesize($fakePhpFile)],
         ];
 
         $fileHelper = new FileHelper();
@@ -2317,17 +2338,18 @@ final class FileLogicTest extends TestCase
      */
     public function testOneInvalidFileAmongMultipleFilesReturnsFalse(): void
     {
+        $fakePhpFile = $this->createTempFile('fake.php', (string) file_get_contents(__DIR__ . '/fixtures/sample.jpg'));
         $_FILES['upload'] = [
             'name' => ['sample.jpg', 'fake.php'],
             'type' => ['image/jpeg', 'image/jpeg'],
             'tmp_name' => [
                 __DIR__ . '/fixtures/sample.jpg',
-                __DIR__ . '/fixtures/fake.php',
+                $fakePhpFile,
             ],
             'error' => [UPLOAD_ERR_OK, UPLOAD_ERR_OK],
             'size' => [
                 filesize(__DIR__ . '/fixtures/sample.jpg'),
-                filesize(__DIR__ . '/fixtures/fake.php'),
+                filesize($fakePhpFile),
             ],
         ];
 
@@ -2519,7 +2541,7 @@ final class FileLogicTest extends TestCase
      */
     public function testvalidateForbiddenFileExtensionsReturnsFalseForFileWithoutExtension(): void
     {
-        $file = __DIR__ . '/fixtures/file-without-extension';
+        $file = $this->createTempFile('file-without-extension', 'test');
 
         $_FILES['upload'] = [
             'name' => ['file-without-extension'],

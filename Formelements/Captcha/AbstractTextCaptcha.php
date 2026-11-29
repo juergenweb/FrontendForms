@@ -264,7 +264,6 @@ abstract class AbstractTextCaptcha extends AbstractCaptcha
         // output the final image
         header("Content-type: image/png");
         imagepng($img, null, 0, PNG_NO_FILTER);
-        imagedestroy($img);
 
     }
 
