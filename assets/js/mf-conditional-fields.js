@@ -9,6 +9,18 @@
  * Version 1.0.9
  * Downloaded on 25.07.2026
  *
+ * Copyright (C) Ali Khallad
+ * SPDX-License-Identifier: GPL-3.0-only
+ *
+ * This file is NOT covered by the MIT license of FrontendForms. It is licensed
+ * under the GNU General Public License, version 3. The full license text is in
+ * mf-conditional-fields.LICENSE.txt next to this file and at
+ * https://www.gnu.org/licenses/gpl-3.0.html
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *
  */
 "use strict";
 const mfConditionalFields = (forms, options = {}) => {

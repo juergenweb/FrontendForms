@@ -2200,3 +2200,8 @@ There were some errors in alert box texts in the German translations that have b
 - `FileLogicTest` creates the files it needs (fe `malicious.php`, `fake.php`) as temporary files
   instead of referring to fixture files that did not exist - some tests passed only because the
   file was missing. `PasswordLogicTest` declares its `$logic` property (dynamic property deprecation).
+
+### License
+- Clarified that the bundled library MF Conditional Fields (`assets/js/mf-conditional-fields.js` and
+  `.min.js`, by Ali Khallad) is licensed under GPL-3.0, not MIT: added the GPL notice to both files,
+  the license text as `assets/js/mf-conditional-fields.LICENSE.txt` and a note in the README.

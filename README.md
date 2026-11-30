@@ -3,6 +3,14 @@
 
 A module for ProcessWire to create and validate forms on the frontend easily using the [Valitron](https://github.com/vlucas/valitron) library.
 
+> **License note:** FrontendForms is licensed under the MIT license, with one exception:
+> the bundled JavaScript library [MF Conditional Fields](https://github.com/bomsn/mf-conditional-fields)
+> by Ali Khallad (`assets/js/mf-conditional-fields.js` and `assets/js/mf-conditional-fields.min.js`, used for
+> [Inputfield dependencies](#inputfield-dependencies)) is licensed under the
+> [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html), **not** under MIT.
+> Its license text is included in `assets/js/mf-conditional-fields.LICENSE.txt`.
+> If you redistribute FrontendForms or this file, the terms of the GPL-3.0 apply to it.
+
 
 ## Highlights
 1. Simple form creation
