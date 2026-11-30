@@ -2211,3 +2211,7 @@ There were some errors in alert box texts in the German translations that have b
   Responsive HTML Email Template, HTML Email Boilerplate (all MIT), Open Sans (OFL 1.1).
 - Added copyright/license headers to the slider captcha and Image Picker JS/CSS files.
 - Added `"license": "MIT"` to `composer.json`.
+- Rewrote the email templates `template_2.html` ("Header bar") and `template_5.html` ("Plain") from
+  scratch. The previous versions were based on the source code of an Envato Tuts+ tutorial, whose terms
+  of use do not clearly allow redistribution. The new templates need no image (template 2 used a logo
+  image that is not shipped with the module), and template 5 now has a preview image.

@@ -1,116 +1,102 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="x-apple-disable-message-reformatting">
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
     <title>[[TITLE]]</title>
-    <!--[if mso]>
-    <style>
-        table {
-            border-collapse: collapse;
-            border-spacing: 0;
-            border: none;
-            margin: 0;
-        }
-
-        div, td {
-            padding: 0;
-        }
-
-        div {
-            margin: 0 !important;
-        }
-    </style>
-    <noscript>
-        <xml>
-            <o:OfficeDocumentSettings>
-                <o:PixelsPerInch>96</o:PixelsPerInch>
-            </o:OfficeDocumentSettings>
-        </xml>
-    </noscript>
+    <!--
+        FrontendForms email template 2 - "Header bar"
+        A white content card between a colored header bar (domain name)
+        and a footer with a link back to the website. No images needed.
+    -->
+    <!--[if gte mso 9]>
+    <xml>
+        <o:OfficeDocumentSettings>
+            <o:AllowPNG/>
+            <o:PixelsPerInch>96</o:PixelsPerInch>
+        </o:OfficeDocumentSettings>
+    </xml>
     <![endif]-->
     <style>
-
-
-        table {
-            font-family: Arial, sans-serif;
+        body, .ff2-page {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            background-color: #e9edf1;
         }
 
+        .ff2-page table {
+            border-collapse: collapse;
+            mso-table-lspace: 0;
+            mso-table-rspace: 0;
+        }
+
+        .ff2-page img {
+            border: 0;
+            outline: none;
+            text-decoration: none;
+            -ms-interpolation-mode: bicubic;
+        }
+
+        /* --- content of the mail body ([[BODY]]) --- */
         #bodycontent {
-            padding: 15px;
+            font-family: Verdana, Geneva, sans-serif;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #2b2f33;
         }
 
         #bodycontent p {
-            margin: 0 0 16px 0;
-            font-size: 16px;
-            line-height: 22px;
-            color: #363636;
+            margin: 0 0 14px;
         }
 
-        #bodycontent strong,
-        #bodycontent b {
-            font-weight: bold;
-            color: inherit;
+        #bodycontent h1, #bodycontent h2, #bodycontent h3, #bodycontent h4 {
+            margin: 0 0 12px;
+            color: #1f3a4d;
+            line-height: 1.25;
         }
 
-        #bodycontent em,
-        #bodycontent i {
-            font-style: italic;
-            color: inherit;
-        }
+        #bodycontent h1 { font-size: 24px; }
+        #bodycontent h2 { font-size: 20px; }
+        #bodycontent h3 { font-size: 17px; }
+        #bodycontent h4 { font-size: 15px; }
 
-        #bodycontent h1,
-        #bodycontent h2,
-        #bodycontent h3,
-        #bodycontent h4 {
-            margin: 0 0 15px 0;
-            font-weight: bold;
-            color: #1a1a1a;
-            line-height: 1.3;
-        }
-
-        #bodycontent h1 {
-            font-size: 26px;
-        }
-
-        #bodycontent h2 {
-            font-size: 20px;
-        }
-
-        #bodycontent h3 {
-            font-size: 18px;
-        }
-
-        #bodycontent h4 {
-            font-size: 16px;
-        }
-
-        #bodycontent ul,
-        #bodycontent ol {
-            margin: 0 0 16px 0;
-            padding: 0 0 0 24px;
-            font-size: 16px;
-            line-height: 22px;
-            color: #363636;
+        #bodycontent ul, #bodycontent ol {
+            margin: 0 0 14px;
+            padding-left: 22px;
         }
 
         #bodycontent li {
-            margin: 0 0 8px 0;
+            margin-bottom: 6px;
+        }
+
+        #bodycontent a {
+            color: #1f6f8b;
+        }
+
+        #bodycontent a.button {
+            display: inline-block;
+            padding: 10px 22px;
+            background-color: #1f6f8b;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 3px;
         }
 
         #bodycontent hr {
-            border: none;
-            border-top: 1px solid #dddddd;
-            margin: 24px 0;
+            border: 0;
+            border-top: 1px solid #d5dde3;
+            margin: 20px 0;
         }
 
         #bodycontent blockquote {
-            margin: 0 0 16px 0;
-            padding: 4px 0 4px 16px;
-            border-left: 3px solid #dddddd;
-            color: #6a6a6a;
-            font-style: italic;
+            margin: 0 0 14px;
+            padding: 6px 14px;
+            border-left: 4px solid #1f6f8b;
+            background-color: #f3f6f8;
+            color: #4a535a;
         }
 
         #bodycontent img {
@@ -118,155 +104,94 @@
             height: auto;
         }
 
-        /* a plain data table, e.g. for listing submitted form fields as
-           label/value pairs in a notification email */
+        #bodycontent code {
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+            background-color: #f3f6f8;
+            padding: 1px 4px;
+        }
+
+        #bodycontent small {
+            font-size: 12px;
+            color: #6b747b;
+        }
+
+        /* table for submitted values, fe label/value pairs */
         #bodycontent table.ff-table {
             width: 100%;
-            border-collapse: collapse;
-            margin: 0 0 16px 0;
-            font-size: 15px;
-            line-height: 20px;
-            color: #363636;
+            margin: 0 0 14px;
+            font-size: 14px;
         }
 
         #bodycontent table.ff-table th,
         #bodycontent table.ff-table td {
+            padding: 7px 10px;
+            border: 1px solid #d5dde3;
             text-align: left;
-            padding: 8px 12px;
-            border-bottom: 1px solid #dddddd;
             vertical-align: top;
         }
 
         #bodycontent table.ff-table th {
-            font-weight: bold;
-            color: #1a1a1a;
-            white-space: nowrap;
+            background-color: #f3f6f8;
+            width: 35%;
         }
 
-        #bodycontent small {
-            font-size: 13px;
-            color: #6a6a6a;
-        }
-
-        #bodycontent code {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 14px;
-            background: #f0f0f0;
-            color: #1a1a1a;
-            padding: 2px 5px;
-        }
-
-        #bodycontent a {
-            color: #990000;
-            text-decoration: underline;
-        }
-
-        #bodycontent a.button {
-            display: inline-block;
-            text-decoration: none;
-            background: #990000;
-            color: #fff;
-            padding: 5px 10px;
-        }
-
-        #bodycontent a.button:hover {
-            background: blue;
-        }
-
-        #bodycontent .code {
-            display: inline-block;
-            font-weight: bold;
-            font-size: 16px;
-            padding: 10px 5px;
-            background: #404040;
-            color: #fff;
-        }
-
-        /* mobile: reduce the fixed 30/40px padding so content doesn't
-           feel cramped on small screens, where the 94%-wide table
-           already leaves little room to spare */
-        @media only screen and (max-width: 480px) {
-            .ff-header {
-                padding: 24px 16px 20px 16px !important;
+        @media screen and (max-width: 620px) {
+            .ff2-card {
+                width: 100% !important;
             }
 
-            .ff-body {
-                padding: 20px 16px !important;
-            }
-
-            .ff-footer {
-                padding: 20px 16px !important;
+            .ff2-pad {
+                padding-left: 18px !important;
+                padding-right: 18px !important;
             }
         }
-
     </style>
 </head>
-<body style="margin:0;padding:0;word-spacing:normal;background-color: #f6f6f6;">
-<div role="article" aria-roledescription="email"
-     style="text-size-adjust:100%;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;background-color:#939297;">
-    <!-- Email body starts here -->
-    <table role="presentation" style="width:100%;border:none;border-spacing:0;">
-        <tr>
-            <td align="center" style="padding:0;">
-                <!--[if mso]>
-                <table role="presentation" align="center" style="width:600px;">
-                    <tr>
-                        <td>
-                <![endif]-->
+<body class="ff2-page">
+<table class="ff2-page" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#e9edf1">
+    <tr>
+        <td align="center" style="padding: 28px 10px;">
+            <!--[if (gte mso 9)|(IE)]>
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td>
+            <![endif]-->
+            <table class="ff2-card" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"
+                   style="width: 600px; max-width: 600px;">
 
-                <table role="presentation" width="94%"
-                       style="width:94%;max-width:600px;border:none;border-spacing:0;text-align:left;font-family:Arial,sans-serif;font-size:16px;line-height:22px;color:#363636;">
-
-                    <!-- Header starts here -->
-                    <tr>
-                        <td class="ff-header" style="padding:40px 30px 30px 30px;text-align:center;font-size:24px;font-weight:bold;">
-                            <a href="[[DOMAINVALUE]]"
-                               style="text-decoration:none;"><img width="100%"
-                                                                  style="display: block; height: auto; border: 0;"
-                                                                  src="[[DOMAINVALUE]]site/assets/files/FrontendForms/template-images/template_2/logo.png"
-                                                                  alt="Logo"></a>
-                        </td>
-                    </tr>
-                    <!-- Header ends here -->
-
-                    <!-- Main body starts here -->
-                    <tr id="bodycontent">
-                        <td class="ff-body" style="padding:30px;background-color:#ffffff;">
-                            <table role="presentation" width="100%" style="width:100%;border:none;border-spacing:0;">
-                                <tr id="subject">
-                                    <td style="padding:15px 0"><h2>[[SUBJECT]]</h2></td>
-                                </tr>
-                                <tr id="text">
-                                    <td style="padding:15px 0">[[BODY]]</td>
-                                </tr>
-                            </table>
-
-                        </td>
-                    </tr>
-                    <!-- Main body  ends here -->
-
-                    <!-- Footer starts here -->
-                    <tr>
-                        <td class="ff-footer" style="padding:30px;text-align:center;font-size:12px;background-color:#404040;color:#cccccc;">
-                            <img width="100%" style="display: block; height: auto; border: 0;"
-                                 src="[[DOMAINVALUE]]site/assets/files/FrontendForms/template-images/template_2/logo.png"
-                                 alt="Logo">
-
-                        </td>
-                    </tr>
-                    <!-- Footer  ends here -->
-
-                </table>
-
-                <!--[if mso]>
-                </td>
+                <!-- header bar -->
+                <tr>
+                    <td class="ff-header ff2-pad" bgcolor="#1f3a4d"
+                        style="padding: 22px 32px; border-radius: 4px 4px 0 0; font-family: Verdana, Geneva, sans-serif; font-size: 18px; font-weight: bold;">
+                        <a href="[[DOMAINVALUE]]" style="color: #ffffff; text-decoration: none;">[[DOMAINVALUE]]</a>
+                    </td>
                 </tr>
-                </table>
-                <![endif]-->
-            </td>
-        </tr>
-    </table>
-    <!-- Email body ends here -->
-</div>
+
+                <!-- accent line -->
+                <tr>
+                    <td bgcolor="#1f6f8b" height="4" style="height: 4px; font-size: 0; line-height: 0;">&nbsp;</td>
+                </tr>
+
+                <!-- subject and message -->
+                <tr>
+                    <td id="bodycontent" class="ff-body ff2-pad" bgcolor="#ffffff" style="padding: 30px 32px 22px;">
+                        <h1 style="margin: 0 0 18px; font-family: Verdana, Geneva, sans-serif; font-size: 22px; color: #1f3a4d;">[[SUBJECT]]</h1>
+                        [[BODY]]
+                    </td>
+                </tr>
+
+                <!-- footer -->
+                <tr>
+                    <td class="ff-footer ff2-pad" bgcolor="#f6f8fa"
+                        style="padding: 18px 32px; border-top: 1px solid #d5dde3; border-radius: 0 0 4px 4px; font-family: Verdana, Geneva, sans-serif; font-size: 12px; color: #6b747b; text-align: center;">
+                        <a href="[[DOMAINVALUE]]" style="color: #1f6f8b; text-decoration: none;">[[DOMAINVALUE]]</a>
+                    </td>
+                </tr>
+            </table>
+            <!--[if (gte mso 9)|(IE)]>
+            </td></tr></table>
+            <![endif]-->
+        </td>
+    </tr>
+</table>
 </body>
 </html>
