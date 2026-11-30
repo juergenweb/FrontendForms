@@ -1,3 +1,5 @@
+/*! Image Picker - https://rvera.github.io/image-picker/
+ * Copyright (c) 2013-2014 Rodrigo Vera - MIT License (licenses/MIT-image-picker.txt) */
 "use strict";
 // https://rvera.github.io/image-picker/
 var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();

@@ -2205,3 +2205,9 @@ There were some errors in alert box texts in the German translations that have b
 - Clarified that the bundled library MF Conditional Fields (`assets/js/mf-conditional-fields.js` and
   `.min.js`, by Ali Khallad) is licensed under GPL-3.0, not MIT: added the GPL notice to both files,
   the license text as `assets/js/mf-conditional-fields.LICENSE.txt` and a note in the README.
+- Added `THIRD-PARTY-NOTICES.md` with origin, copyright and license of all bundled third-party
+  components, and their license texts (`licenses/`, `OFL.txt` next to the Open Sans font files):
+  longbow.slidercaptcha (Apache-2.0), Image Picker, WordPress Comment Blocklist, SecLists, mime-db,
+  Responsive HTML Email Template, HTML Email Boilerplate (all MIT), Open Sans (OFL 1.1).
+- Added copyright/license headers to the slider captcha and Image Picker JS/CSS files.
+- Added `"license": "MIT"` to `composer.json`.

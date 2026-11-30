@@ -1,8 +1,15 @@
 /**
  * slider-captcha-js
  *
- * The original script can be found at https://codepen.io/piyushpd139/pen/NWbdgwB
- * Some changes were done to fit my requirements better
+ * Based on longbow.slidercaptcha by LaoGanDie (ArgoZhang)
+ * https://github.com/ArgoZhang/SliderCaptcha
+ * Copyright 2019 LaoGanDie
+ * Licensed under the Apache License, Version 2.0 - see licenses/Apache-2.0-SliderCaptcha.txt
+ * or https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Taken from the CodePen https://codepen.io/piyushpd139/pen/NWbdgwB.
+ * Modified by Jürgen K. for FrontendForms: some changes were done to fit the
+ * requirements of FrontendForms better (integration with the FrontendForms captcha).
  */
 
 

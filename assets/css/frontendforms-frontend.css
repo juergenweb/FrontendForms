@@ -93,6 +93,10 @@ Created: 08.07.2022
 
 /* -----------------------------------------------------
   Slider Captcha
+  Based on slidercaptcha.css of longbow.slidercaptcha
+  (c) 2019 LaoGanDie - https://github.com/ArgoZhang/SliderCaptcha
+  Apache License 2.0 (licenses/Apache-2.0-SliderCaptcha.txt),
+  modified for FrontendForms (fe class names prefixed with "ffm-")
 -------------------------------------------------------- */
 
 .ffm-block {

@@ -3,6 +3,7 @@
     "description": "Validation library",
     "version": "1.0.0",
     "type": "library",
+    "license": "MIT",
     "require": {
         "ext-curl": "*",
         "ext-gd": "*",

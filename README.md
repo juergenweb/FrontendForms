@@ -10,6 +10,10 @@ A module for ProcessWire to create and validate forms on the frontend easily usi
 > [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html), **not** under MIT.
 > Its license text is included in `assets/js/mf-conditional-fields.LICENSE.txt`.
 > If you redistribute FrontendForms or this file, the terms of the GPL-3.0 apply to it.
+>
+> All other bundled third-party components (Valitron, slider captcha, Image Picker, Open Sans font,
+> word lists, email templates) are under permissive open source licenses (BSD, Apache-2.0, MIT, OFL).
+> They are listed with their copyright notices in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 
 ## Highlights
