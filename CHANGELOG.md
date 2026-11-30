@@ -2177,7 +2177,7 @@ There were some errors in alert box texts in the German translations that have b
 - `Form::removeTemplateSession()` / `MailTemplateRenderer::removeTemplateSession()` - no longer needed,
   kept for backwards compatibility.
 
-## [3.0.5] unreleased
+## [3.0.5] 2026-11-30
 
 ### Fixed
 - The placeholder `[[SUBJECT]]`, which all bundled email templates use for the heading, was never
