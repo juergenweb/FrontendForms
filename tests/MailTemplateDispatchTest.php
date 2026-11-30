@@ -225,4 +225,77 @@ final class MailTemplateDispatchTest extends TestCase
         $this->assertSame('<p>first VALUE</p>', $this->sentBodies[0]);
         $this->assertSame('<p>second VALUE</p>', $this->sentBodies[1]);
     }
+
+    // --- [[SUBJECT]] placeholder ---
+
+    public function testSubjectPlaceholderIsFilledWithTheMailSubject(): void
+    {
+        $form = new Form('dispatch-subject');
+        $this->setConfiguredTemplate($form, 'none');
+        MailTemplateRenderer::markSubmitted($form);
+
+        $mail = $this->newMail('<p>[[SUBJECT]]</p>');
+        $mail->subject('New contact request');
+        $mail->send();
+
+        $this->assertSame('<p>New contact request</p>', $this->lastBody());
+    }
+
+    public function testSubjectPlaceholderInTemplateIsFilledWithTheMailSubject(): void
+    {
+        $form = new Form('dispatch-subject-template');
+        $this->setConfiguredTemplate($form, 'template_2.html');
+        MailTemplateRenderer::markSubmitted($form);
+
+        $mail = $this->newMail('<p>Hello</p>');
+        $mail->subject('Subject in the template');
+        $mail->send();
+
+        $this->assertStringContainsString('Subject in the template</h1>', $this->lastBody());
+        $this->assertStringNotContainsString('[[SUBJECT]]', $this->lastBody());
+    }
+
+    public function testExplicitSubjectPlaceholderWins(): void
+    {
+        $form = new Form('dispatch-subject-explicit');
+        $this->setConfiguredTemplate($form, 'none');
+        $form->setMailPlaceholder('subject', 'My own heading');
+        MailTemplateRenderer::markSubmitted($form);
+
+        $mail = $this->newMail('<p>[[SUBJECT]]</p>');
+        $mail->subject('Mail subject');
+        $mail->send();
+
+        $this->assertSame('<p>My own heading</p>', $this->lastBody());
+    }
+
+    public function testEveryMailOfTheSameFormGetsItsOwnSubject(): void
+    {
+        $form = new Form('dispatch-subject-two-mails');
+        $this->setConfiguredTemplate($form, 'none');
+        MailTemplateRenderer::markSubmitted($form);
+
+        $first = $this->newMail('<p>[[SUBJECT]]</p>');
+        $first->subject('Mail to the admin');
+        $first->send();
+        $second = $this->newMail('<p>[[SUBJECT]]</p>');
+        $second->subject('Copy for the sender');
+        $second->send();
+
+        $this->assertSame('<p>Mail to the admin</p>', $this->sentBodies[0]);
+        $this->assertSame('<p>Copy for the sender</p>', $this->sentBodies[1]);
+    }
+
+    public function testSubjectPlaceholderIsSanitized(): void
+    {
+        $form = new Form('dispatch-subject-xss');
+        $this->setConfiguredTemplate($form, 'none');
+        MailTemplateRenderer::markSubmitted($form);
+
+        $mail = $this->newMail('<p>[[SUBJECT]]</p>');
+        $mail->subject('Hello <script>alert(1)</script>');
+        $mail->send();
+
+        $this->assertStringNotContainsString('<script', $this->lastBody());
+    }
 }

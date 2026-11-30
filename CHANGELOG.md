@@ -2180,6 +2180,11 @@ There were some errors in alert box texts in the German translations that have b
 ## [3.0.5] unreleased
 
 ### Fixed
+- The placeholder `[[SUBJECT]]`, which all bundled email templates use for the heading, was never
+  filled and stayed empty. It now contains the subject of the mail (`$mail->subject()`), unless a
+  placeholder "subject" is set explicitly with `$form->setMailPlaceholder('subject', ...)`.
+- Email template 3 referred to a logo image that is not shipped with the module (broken image).
+  The header now shows the domain name instead.
 - `Language` select field: no more `TypeError` if the LanguageSupport module is not installed
   (`$user->language` and `$languages` do not exist then). The field renders an empty string, like
   on a single-language site.

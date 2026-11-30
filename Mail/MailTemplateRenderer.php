@@ -365,57 +365,71 @@ final class MailTemplateRenderer extends Wire
     {
         $mail = $event->object;
 
-        // do not add a template if the effective template is "none" - this includes an
-        // empty template name (module configuration set to "none", see init())
-        if (self::resolveTemplateName($mail->email_template, $this->template) !== 'none') {
+        // [[SUBJECT]] - the subject of the mail, unless a placeholder "subject" was set explicitly
+        // (fe via $form->setMailPlaceholder('subject', ...)). Set only for this mail and removed
+        // afterwards, so the next mail of the same form gets its own subject.
+        $autoSubject = $this->placeholders->get('subject') === '' && (string) $mail->subject !== '';
+        if ($autoSubject) {
+            $this->placeholders->set('subject', (string) $mail->subject);
+        }
 
-            // set the placeholder for the title if present
-            $this->placeholders->set('title', $mail->title);
+        try {
+            // do not add a template if the effective template is "none" - this includes an
+            // empty template name (module configuration set to "none", see init())
+            if (self::resolveTemplateName($mail->email_template, $this->template) !== 'none') {
 
-            // set the placeholder for the body
-            if (($mail->bodyHTML) || ($mail->bodyHtml) || ($mail->body)) {
+                // set the placeholder for the title if present
+                $this->placeholders->set('title', $mail->title);
 
-                // set HTML as preferred value
-                $sourceWasHtml = true;
-                if ($mail->bodyHTML) {
-                    $content = $mail->bodyHTML;
-                } elseif ($mail->bodyHtml) {
-                    $content = $mail->bodyHtml;
-                } else {
-                    $content = $mail->body;
-                    $sourceWasHtml = false;
-                }
+                // set the placeholder for the body
+                if (($mail->bodyHTML) || ($mail->bodyHtml) || ($mail->body)) {
 
-                $body = wirePopulateStringTags(
-                    $content,
-                    $sourceWasHtml ? $this->placeholders->allSanitized() : $this->placeholders->all(),
-                    ['tagOpen' => '[[', 'tagClose' => ']]']
-                );
-
-                $this->placeholders->set('body', $body);
-                $mail->bodyHTML($body);
-                if ($sourceWasHtml) {
-                    // derive a plain-text alternative from HTML, never mirror HTML into body -
-                    // but only overwrite body if it wasn't already explicitly set by the caller
-                    if (!$mail->body) {
-                        $mail->body($mail->htmlToText($body));
+                    // set HTML as preferred value
+                    $sourceWasHtml = true;
+                    if ($mail->bodyHTML) {
+                        $content = $mail->bodyHTML;
+                    } elseif ($mail->bodyHtml) {
+                        $content = $mail->bodyHtml;
+                    } else {
+                        $content = $mail->body;
+                        $sourceWasHtml = false;
                     }
-                } else {
-                    $mail->body($body);
-                }
 
+                    $body = wirePopulateStringTags(
+                        $content,
+                        $sourceWasHtml ? $this->placeholders->allSanitized() : $this->placeholders->all(),
+                        ['tagOpen' => '[[', 'tagClose' => ']]']
+                    );
+
+                    $this->placeholders->set('body', $body);
+                    $mail->bodyHTML($body);
+                    if ($sourceWasHtml) {
+                        // derive a plain-text alternative from HTML, never mirror HTML into body -
+                        // but only overwrite body if it wasn't already explicitly set by the caller
+                        if (!$mail->body) {
+                            $mail->body($mail->htmlToText($body));
+                        }
+                    } else {
+                        $mail->body($body);
+                    }
+
+                }
+                // include/use mail template - double inclusion is prevented by dispatch()
+                $this->includeMailTemplate($mail, $this->template);
+            } else {
+                // populate Placeholders even if no template is used to send emails
+                switch ($mail->className()) {
+                    case ('WireMailPHPMailer'):
+                        $mail->Body = wirePopulateStringTags($mail->bodyHTML, $this->placeholders->allSanitized(), ['tagOpen' => '[[', 'tagClose' => ']]']);
+                        break;
+                    default:
+                        // default WireMail class used
+                        $mail->bodyHTML(wirePopulateStringTags($mail->bodyHTML, $this->placeholders->allSanitized(), ['tagOpen' => '[[', 'tagClose' => ']]']));
+                }
             }
-            // include/use mail template - double inclusion is prevented by dispatch()
-            $this->includeMailTemplate($mail, $this->template);
-        } else {
-            // populate Placeholders even if no template is used to send emails
-            switch ($mail->className()) {
-                case ('WireMailPHPMailer'):
-                    $mail->Body = wirePopulateStringTags($mail->bodyHTML, $this->placeholders->allSanitized(), ['tagOpen' => '[[', 'tagClose' => ']]']);
-                    break;
-                default:
-                    // default WireMail class used
-                    $mail->bodyHTML(wirePopulateStringTags($mail->bodyHTML, $this->placeholders->allSanitized(), ['tagOpen' => '[[', 'tagClose' => ']]']));
+        } finally {
+            if ($autoSubject) {
+                $this->placeholders->remove('subject');
             }
         }
 

@@ -3189,8 +3189,11 @@ $mail->mailTemplate($config->paths->site.'assets/mycustomfolder/mytemplate.html'
 ```
 
 Every template file contains placeholders for your content. You will find more information about placeholders [here](#placeholder-variables-for-usage-in-email-templates).
-F.e. the text of the subject will be rendered inside the placeholder [[SUBJECTVALUE]],
+F.e. the subject of the mail will be rendered inside the placeholder [[SUBJECT]],
 the text of the body inside the placeholder [[BODY]].
+[[SUBJECT]] is filled automatically with the subject of the WireMail object (`$mail->subject('...')`).
+If you want to show a different text there, set it with `$form->setMailPlaceholder('subject', 'My text');`.
+Do not mix it up with [[SUBJECTVALUE]]: this is the value of a form field with the name "subject".
 I have decided to use the double square brackets syntax, because this syntax is also used in the Hanna code module.
 It is recommended to take a look at the email templates which are shipped with this module. You can take them as an
 example on how to write your own email templates (or download free templates from the internet and add the placeholders
@@ -3239,6 +3242,9 @@ uppercase letters.
 This variable will be replaced on the fly by the appropriate value, provided by a php code.
 For example: If you want to add the current date to a template, you only have to write [[CURRENTDATEVALUE]] and this placeholder
 will be replaced by the current date.
+
+The placeholders [[TITLE]] (the title set with `$mail->title()`), [[SUBJECT]] (the subject of the mail) and [[BODY]]
+(the mail body) are always available inside email templates.
 
 There are a lot more placeholder variables: You can take a look if you are using the method getMailPlaceholders() on your form
 object. You will get an array of all available placeholders, that can be used.
