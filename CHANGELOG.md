@@ -2220,3 +2220,13 @@ There were some errors in alert box texts in the German translations that have b
   scratch. The previous versions were based on the source code of an Envato Tuts+ tutorial, whose terms
   of use do not clearly allow redistribution. The new templates need no image (template 2 used a logo
   image that is not shipped with the module), and template 5 now has a preview image.
+
+## [3.0.6] unreleased
+
+### Fixed
+- PHP 8.5: no more "Deprecated: Using null as the key parameter for array_key_exists()" in
+  `FrontendForms.module`. The hook that adds the examples to the module configuration runs for every
+  rendered Inputfield, and some Inputfields (fe fieldsets or markup fields) have no name.
+- PHP 8.5: the same deprecation (and "Using null as an array offset") in the summary table of the last
+  step of a multi-step form, if the form contains elements without a name (fe `Markup`,
+  `FieldsetOpen`, `FieldsetClose`).

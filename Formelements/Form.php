@@ -3137,6 +3137,8 @@ class Form extends Tag
     private function renderFinalStepTableRow(object $element, int $key, int $firstStep, int $lastStep): void
     {
         $name = $element->getAttribute('name');
+        // elements without a name (fe markup or fieldsets) - null as array key is deprecated since PHP 8.5
+        $elementName = (string) $name;
 
         $values = [];
 
@@ -3169,7 +3171,7 @@ class Form extends Tag
         if ($element->className() !== 'InputHidden' && $element->getAttribute('name') != $this->getID() . '-seca') {
 
             // show/hide inputfield depending on, if there is an error or not
-            if (array_key_exists($element->getAttribute('name'), $this->formErrors)) {
+            if (array_key_exists($elementName, $this->formErrors)) {
                 $hideClass = '';
             } else {
                 $hideClass = 'ff-final-list-hidden ';
@@ -3207,7 +3209,7 @@ class Form extends Tag
                 $hideWrapperOpen = '<tr id="' . $element->getAttribute('id') . '-hidden-wrapper" class="ff-hidden-wrapper ' . $hideClass . '"><td colspan="3">';
 
                 $hideWrapperClose = '</td></tr>';
-                if ($this->formFieldConditions && array_key_exists($element->getAttribute('name'), $this->formFieldConditions)) {
+                if ($this->formFieldConditions && array_key_exists($elementName, $this->formFieldConditions)) {
                     $hideWrapperClose = '</td></tr></tbody>';
                 }
 
@@ -3224,7 +3226,7 @@ class Form extends Tag
                 $editLink .= '>' . $this->_('edit') . '</a>';
                 $editLink .= '</td>';
 
-                if ($this->formFieldConditions && array_key_exists($element->getAttribute('name'), $this->formFieldConditions)) {
+                if ($this->formFieldConditions && array_key_exists($elementName, $this->formFieldConditions)) {
                     $markup .= '<tbody id="' . $element->getAttribute('id') . '-tablebody" class="tbodywrapper">';
                     // replace the default container class with the tbodywrapper class
                     $element->setConditionContainerClass('tbodywrapper');
@@ -3238,17 +3240,17 @@ class Form extends Tag
                     $labelText = $label->getText();
                 }
                 $markup .= '<td class="ff-final-list-label ' . $this->getCSSClass('finaltableLabelClass') . '">' . htmlspecialchars((string) $labelText, ENT_QUOTES, 'UTF-8') . '</td>';
-                if (array_key_exists($element->getAttribute('name'), $values)) {
-                    $valText = $values[$element->getAttribute('name')];
+                if (array_key_exists($elementName, $values)) {
+                    $valText = $values[$elementName];
                 } else {
                     $valText = '';
                 }
 
                 // special treatment for password fields - do not display passwords in plain text
                 if ($element->className() === 'InputPassword' || $element->getAttribute('type') === 'password') {
-                    if (array_key_exists($element->getAttribute('name'), $values)) {
+                    if (array_key_exists($elementName, $values)) {
                         $valText = '';
-                        for ($i = 1; $i <= strlen($values[$element->getAttribute('name')]); $i++) {
+                        for ($i = 1; $i <= strlen($values[$elementName]); $i++) {
                             $valText .= '*';
                         }
                     } else {

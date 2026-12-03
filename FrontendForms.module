@@ -2089,11 +2089,14 @@ class FrontendForms extends WireData implements Module, ConfigurableModule
             'input_removeCSS' => ['$form->useCSS(false); // true or false'],
             'input_removeJS' => ['$form->useJS(false); // true or false']
         ];
-        if (!array_key_exists($field->name, $fields)) {
+        // this hook runs for every rendered Inputfield - some (fe fieldsets or markup fields) have
+        // no name, and null as array key is deprecated since PHP 8.5
+        $name = (string) $field->name;
+        if ($name === '' || !array_key_exists($name, $fields)) {
             return;
         }
         $field->entityEncodeText = false;
-        $field->notes .= $this->createAdditionalNotesText($fields[$field->name]);
+        $field->notes .= $this->createAdditionalNotesText($fields[$name]);
     }
 
     /**
