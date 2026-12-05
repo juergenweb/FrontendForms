@@ -2221,7 +2221,7 @@ There were some errors in alert box texts in the German translations that have b
   of use do not clearly allow redistribution. The new templates need no image (template 2 used a logo
   image that is not shipped with the module), and template 5 now has a preview image.
 
-## [3.0.6] unreleased
+## [3.0.6] 2026-12-05
 
 ### Fixed
 - PHP 8.5: no more "Deprecated: Using null as the key parameter for array_key_exists()" in
