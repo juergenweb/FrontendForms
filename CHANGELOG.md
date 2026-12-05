@@ -2230,3 +2230,15 @@ There were some errors in alert box texts in the German translations that have b
 - PHP 8.5: the same deprecation (and "Using null as an array offset") in the summary table of the last
   step of a multi-step form, if the form contains elements without a name (fe `Markup`,
   `FieldsetOpen`, `FieldsetClose`).
+- FrontendComments: the CSS and JS files of the comments (`frontendcomments.js`, `star-rating.min.js`,
+  `frontendcommentsmain.css`, the framework CSS and `star-rating.css`) were no longer embedded as soon as
+  the settings of the comment field had been saved once in the backend. `addAssets()` only checked
+  whether the settings `input_removeFrontendCommentsJS`/`CSS` exist, not their value - after saving
+  they exist with the value 0 (= do not remove). Without the files the voting did not work via Ajax,
+  the star rating stayed a `<select>` and the stars in the comment list were invisible.
+  Workaround for older versions: call `$page->yourcommentfield->removeJS(false)` and `removeCSS(false)`
+  in the template before rendering the comments.
+- No more "Undefined array key input_fc_stars" for comment fields whose settings were never saved.
+- The decision which comment assets are needed is now in `FrontendForms::getCommentFieldAssets()`,
+  covered by `CommentFieldAssetsTest` (settings never saved / saved with 0 / remove enabled, stars,
+  overwrites with `removeJS()`/`removeCSS()` in the template).
