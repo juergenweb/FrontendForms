@@ -18,6 +18,15 @@ use function ProcessWire\wire;
  */
 final class MailPlaceholderRegistry
 {
+    /**
+     * Placeholders whose values come from the HTTP request and never legitimately contain HTML
+     * (fe the User-Agent header behind [[BROWSERVALUE]], which any client can set freely).
+     * They are always entity-encoded, never passed through HTML Purifier - Purifier keeps
+     * "safe" markup like links and images, which would allow an attacker to place a phishing
+     * link or a tracking image in the notification email by sending a manipulated User-Agent.
+     */
+    public const PLAIN_TEXT_PLACEHOLDERS = ['BROWSERVALUE', 'IPVALUE', 'CURRENTURLVALUE', 'USERNAMEVALUE'];
+
     private array $placeholders = [];
 
     /**
@@ -150,6 +159,8 @@ final class MailPlaceholderRegistry
         foreach ($this->placeholders as $name => $value) {
             if (in_array($name, $alwaysUnsanitized, true)) {
                 $sanitized[$name] = $value;
+            } elseif (in_array($name, self::PLAIN_TEXT_PLACEHOLDERS, true)) {
+                $sanitized[$name] = htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
             } elseif ($purifier) {
                 $sanitized[$name] = $purifier->purify((string) $value);
             } else {
@@ -157,5 +168,23 @@ final class MailPlaceholderRegistry
             }
         }
         return $sanitized;
+    }
+
+    /**
+     * Get all placeholders as name => value pairs, with every value entity-encoded
+     * (except "BODY", see allSanitized()).
+     * For a mail whose content was written as plain text: the values are inserted as text into
+     * the HTML version of the mail, so no value can add markup to it.
+     * @return array
+     */
+    public function allEscaped(): array
+    {
+        $escaped = [];
+        foreach ($this->placeholders as $name => $value) {
+            $escaped[$name] = ($name === 'BODY')
+                ? $value
+                : htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+        }
+        return $escaped;
     }
 }

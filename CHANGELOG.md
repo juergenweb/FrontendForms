@@ -2255,3 +2255,19 @@ There were some errors in alert box texts in the German translations that have b
 - A submission rejected by the CSRF check or the Referer check is now written to the log
   `frontendforms-security` (form id, Referer host, site host) instead of ending silently.
 - New tests in `RefererGuardTest` for hosts with ports, IPv6 hosts and foreign hosts with the same port.
+
+## [3.0.8] unreleased
+
+### Security
+
+- `[[BROWSERVALUE]]` contained the User-Agent header unfiltered. The header is set by the client,
+  and HTML Purifier keeps "safe" markup like links and images - a manipulated User-Agent could
+  therefore place a phishing link (fe "Confirm your account") or a tracking image in the
+  notification email. The User-Agent is now reduced to single-line text without tags, and the
+  request-based placeholders `[[BROWSERVALUE]]`, `[[IPVALUE]]`, `[[CURRENTURLVALUE]]` and
+  `[[USERNAMEVALUE]]` are always entity-encoded instead of purified.
+- Mails written as plain text (`$mail->body()` without `bodyHTML()`) got the raw placeholder values
+  in their HTML version, which is used as `[[BODY]]` of the email template and never sanitized -
+  markup in a placeholder value (even `<script>`) reached the HTML mail unfiltered. The HTML
+  version now gets entity-encoded values, the text version keeps the values unchanged.
+- New tests in `MailPlaceholderRegistryTest` and `MailTemplateDispatchTest`.

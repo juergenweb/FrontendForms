@@ -25,15 +25,19 @@ final class MailTemplateDispatchTest extends TestCase
     private string $captureHookId = '';
     /** @var string[] */
     private array $sentBodies = [];
+    /** @var string[] */
+    private array $sentTexts = [];
 
     protected function setUp(): void
     {
         MailTemplateRenderer::resetState();
         $this->sentBodies = [];
+        $this->sentTexts = [];
         $this->captureHookId = wire()->addHookBefore('WireMail::send', function (HookEvent $event) {
             $event->replace = true;
             $event->return = 1;
             $this->sentBodies[] = (string) $event->object->bodyHTML;
+            $this->sentTexts[] = (string) $event->object->body;
         }, ['priority' => 10000]);
     }
 
@@ -297,5 +301,72 @@ final class MailTemplateDispatchTest extends TestCase
         $mail->send();
 
         $this->assertStringNotContainsString('<script', $this->lastBody());
+    }
+
+    // --- [[BROWSERVALUE]] / plain text mails ---
+
+    private const EVIL_UA = 'Mozilla/5.0 <a href="https://evil.example/login">Konto bestätigen</a><img src="https://evil.example/t.gif">';
+
+    public function testBrowserValueInHtmlMailContainsNoMarkup(): void
+    {
+        $form = new Form('dispatch-browser-html');
+        $form->setMailPlaceholder('browservalue', self::EVIL_UA);
+        $this->setConfiguredTemplate($form, 'template_1.html');
+        MailTemplateRenderer::markSubmitted($form);
+
+        $this->newMail('<p>Browser: [[BROWSERVALUE]]</p>')->send();
+
+        $this->assertStringNotContainsString('evil.example/login"', $this->lastBody());
+        $this->assertStringNotContainsString('<img src="https://evil.example', $this->lastBody());
+    }
+
+    /**
+     * REGRESSION TEST: a mail written as plain text ($mail->body()) got the raw placeholder
+     * values in its HTML version - and as [[BODY]] is never sanitized, the markup reached the
+     * template unfiltered (even <script>).
+     */
+    public function testPlainTextMailGetsEscapedValuesInHtmlVersion(): void
+    {
+        $form = new Form('dispatch-browser-plain');
+        $form->setMailPlaceholder('browservalue', self::EVIL_UA);
+        $form->setMailPlaceholder('messagevalue', '<script>alert(1)</script>');
+        $this->setConfiguredTemplate($form, 'template_1.html');
+        MailTemplateRenderer::markSubmitted($form);
+
+        $mail = new WireMail();
+        $mail->to('test@example.com');
+        $mail->subject('Test');
+        $mail->body("Browser: [[BROWSERVALUE]]\nMessage: [[MESSAGEVALUE]]");
+        $mail->send();
+
+        $html = $this->lastBody();
+        $this->assertStringNotContainsString('<script', $html);
+        $this->assertStringNotContainsString('<a href="https://evil.example', $html);
+        $this->assertStringNotContainsString('<img src="https://evil.example', $html);
+        $this->assertStringContainsString('&lt;script&gt;', $html);
+
+        // the text version keeps the values unchanged (text is never interpreted as HTML)
+        $text = (string) end($this->sentTexts);
+        $this->assertStringContainsString('Message: <script>alert(1)</script>', $text);
+    }
+
+    public function testGeneralPlaceholderBrowserValueIsSingleLineTextWithoutTags(): void
+    {
+        $backup = $_SERVER['HTTP_USER_AGENT'] ?? null;
+        $_SERVER['HTTP_USER_AGENT'] = "Mozilla/5.0 <a href=\"https://evil.example\">click</a>\r\nX-Injected: 1";
+        try {
+            $value = (new Form('dispatch-ua'))->generalPlaceholders()['browservalue'];
+        } finally {
+            if ($backup === null) {
+                unset($_SERVER['HTTP_USER_AGENT']);
+            } else {
+                $_SERVER['HTTP_USER_AGENT'] = $backup;
+            }
+        }
+
+        $this->assertStringNotContainsString('<a', $value);
+        $this->assertStringNotContainsString("\n", $value);
+        $this->assertStringNotContainsString("\r", $value);
+        $this->assertStringStartsWith('Mozilla/5.0', $value);
     }
 }

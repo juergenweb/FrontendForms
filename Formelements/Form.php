@@ -973,8 +973,10 @@ class Form extends Tag
     {
 
         // check if $_SERVER['HTTP_USER_AGENT'] key exists, otherwise add 'n/a' as value
-        if (array_key_exists('HTTP_USER_AGENT', $_SERVER)) {
-            $browser = $_SERVER['HTTP_USER_AGENT'];
+        // the User-Agent header is set by the client and can contain anything: reduce it to
+        // single-line text without tags (it is entity-encoded again when the mail is rendered)
+        if (array_key_exists('HTTP_USER_AGENT', $_SERVER) && is_string($_SERVER['HTTP_USER_AGENT'])) {
+            $browser = $this->wire('sanitizer')->text($_SERVER['HTTP_USER_AGENT'], ['maxLength' => 512]);
         } else {
             $browser = $this->_('n/a');
         }

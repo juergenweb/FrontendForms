@@ -356,4 +356,65 @@ final class MailPlaceholderRegistryTest extends TestCase
             $registry->allSanitized()['VERIFICATIONLINK']
         );
     }
+
+    // --- [[BROWSERVALUE]] and other request values: always plain text ---
+
+    /**
+     * SECURITY TEST: the User-Agent header is set by the client. HTML Purifier would keep a
+     * "safe" link or image in it, so [[BROWSERVALUE]] is always entity-encoded instead -
+     * no phishing link and no tracking image can reach the notification email.
+     */
+    public function testBrowserValueIsAlwaysEscapedEvenWithPurifier(): void
+    {
+        $registry = new MailPlaceholderRegistry();
+        $registry->set('browservalue', 'Mozilla/5.0 <a href="https://evil.example/login">Konto bestätigen</a><img src="https://evil.example/t.gif">');
+
+        $value = $registry->allSanitized()['BROWSERVALUE'];
+
+        $this->assertStringNotContainsString('<a', $value);
+        $this->assertStringNotContainsString('<img', $value);
+        $this->assertStringContainsString('&lt;a href=&quot;https://evil.example/login&quot;&gt;', $value);
+    }
+
+    /**
+     * All request-based general placeholders are treated as plain text
+     */
+    public function testAllPlainTextPlaceholdersAreEscaped(): void
+    {
+        $registry = new MailPlaceholderRegistry();
+        foreach (MailPlaceholderRegistry::PLAIN_TEXT_PLACEHOLDERS as $name) {
+            $registry->set($name, '<b>x</b>');
+        }
+
+        foreach (MailPlaceholderRegistry::PLAIN_TEXT_PLACEHOLDERS as $name) {
+            $this->assertSame('&lt;b&gt;x&lt;/b&gt;', $registry->allSanitized()[$name], $name);
+        }
+    }
+
+    /**
+     * A normal User-Agent is not changed visibly (only "&" etc. are encoded)
+     */
+    public function testNormalBrowserValueStaysReadable(): void
+    {
+        $ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+        $registry = new MailPlaceholderRegistry();
+        $registry->set('browservalue', $ua);
+
+        $this->assertSame($ua, $registry->allSanitized()['BROWSERVALUE']);
+    }
+
+    /**
+     * allEscaped() encodes every value except BODY - for mails written as plain text
+     */
+    public function testAllEscapedEncodesEverythingExceptBody(): void
+    {
+        $registry = new MailPlaceholderRegistry();
+        $registry->set('message', '<a href="https://evil.example">x</a>');
+        $registry->set('body', '<p>template</p>');
+
+        $escaped = $registry->allEscaped();
+
+        $this->assertSame('&lt;a href=&quot;https://evil.example&quot;&gt;x&lt;/a&gt;', $escaped['MESSAGE']);
+        $this->assertSame('<p>template</p>', $escaped['BODY']);
+    }
 }

@@ -395,22 +395,25 @@ final class MailTemplateRenderer extends Wire
                         $sourceWasHtml = false;
                     }
 
-                    $body = wirePopulateStringTags(
-                        $content,
-                        $sourceWasHtml ? $this->placeholders->allSanitized() : $this->placeholders->all(),
-                        ['tagOpen' => '[[', 'tagClose' => ']]']
-                    );
-
-                    $this->placeholders->set('body', $body);
-                    $mail->bodyHTML($body);
+                    $tags = ['tagOpen' => '[[', 'tagClose' => ']]'];
                     if ($sourceWasHtml) {
+                        $body = wirePopulateStringTags($content, $this->placeholders->allSanitized(), $tags);
+                        $this->placeholders->set('body', $body);
+                        $mail->bodyHTML($body);
                         // derive a plain-text alternative from HTML, never mirror HTML into body -
                         // but only overwrite body if it wasn't already explicitly set by the caller
                         if (!$mail->body) {
                             $mail->body($mail->htmlToText($body));
                         }
                     } else {
-                        $mail->body($body);
+                        // plain text content: the text version gets the raw values, the HTML
+                        // version (used for the template) the entity-encoded values - otherwise
+                        // a value like the User-Agent ([[BROWSERVALUE]]) or a field value could
+                        // add unfiltered markup to the HTML mail
+                        $htmlBody = wirePopulateStringTags($content, $this->placeholders->allEscaped(), $tags);
+                        $this->placeholders->set('body', $htmlBody);
+                        $mail->bodyHTML($htmlBody);
+                        $mail->body(wirePopulateStringTags($content, $this->placeholders->all(), $tags));
                     }
 
                 }
