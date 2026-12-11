@@ -2762,7 +2762,9 @@ class Form extends Tag
 
         // 5) Check for CSRF attack
         if (!$validation->checkCSRFAttack($this->getCSRFProtection(), $this->getAttribute('method'))) {
-            // CSRF attack
+            // CSRF attack - log it, otherwise the silent die() is hard to debug
+            $this->wire('log')->save('frontendforms-security',
+                'Form "' . $this->getID() . '": submission rejected, CSRF token invalid or missing');
             die();
             // live a great life and die() gracefully.
         }
@@ -2770,6 +2772,10 @@ class Form extends Tag
         // 6) Defense-in-depth check on top of CSRF: reject only if the
         // Referer header is present but points to a different host
         if (!$refererGuard->check()) {
+            $this->wire('log')->save('frontendforms-security',
+                'Form "' . $this->getID() . '": submission rejected, Referer host "'
+                . ($refererGuard->getRefererHost() ?? '') . '" does not match site host "'
+                . $this->wire('config')->httpHost . '"');
             die();
         }
 

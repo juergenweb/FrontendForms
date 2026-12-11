@@ -31,10 +31,28 @@ final class RefererGuardTest extends TestCase
     {
         return new WireInputData($data);
     }
+    private string $originalHttpHost = '';
+
     protected function setUp(): void
     {
         parent::setUp();
         unset($_SERVER['HTTP_REFERER']);
+        $this->originalHttpHost = (string) \ProcessWire\wire('config')->httpHost;
+    }
+
+    protected function tearDown(): void
+    {
+        \ProcessWire\wire('config')->httpHost = $this->originalHttpHost;
+        unset($_SERVER['HTTP_REFERER']);
+        parent::tearDown();
+    }
+
+    /**
+     * Simulate $config->httpHost as it is set from a $config->httpHosts entry
+     */
+    private function setSiteHost(string $httpHost): void
+    {
+        \ProcessWire\wire('config')->httpHost = $httpHost;
     }
 
     private function guard(): RefererGuard
@@ -112,5 +130,97 @@ final class RefererGuardTest extends TestCase
         $_SERVER['HTTP_REFERER'] = 'https://' . strtoupper($siteHost) . '/some/page';
 
         $this->assertTrue($this->guard()->check());
+    }
+
+    // --- ports (issue #36) ---
+
+    /**
+     * 7) REGRESSION TEST for issue #36: if the matching $config->httpHosts entry contains a
+     * port, $config->httpHost contains it too ("example.com:8443"), while the host of the
+     * Referer never does. Same-origin submissions must still be allowed.
+     */
+    public function testSiteHostWithPortIsAllowed(): void
+    {
+        $this->setSiteHost('example.com:8443');
+        $_SERVER['HTTP_REFERER'] = 'https://example.com:8443/login/';
+
+        $this->assertTrue($this->guard()->check());
+    }
+
+    /**
+     * 8) Same as 7) with the default port written explicitly in $config->httpHosts
+     */
+    public function testSiteHostWithDefaultPortIsAllowed(): void
+    {
+        $this->setSiteHost('example.ddev.site:443');
+        $_SERVER['HTTP_REFERER'] = 'https://example.ddev.site/login/';
+
+        $this->assertTrue($this->guard()->check());
+    }
+
+    /**
+     * 9) A Referer with a port and a site host without port (fe behind a proxy)
+     */
+    public function testRefererWithPortAndSiteHostWithoutPortIsAllowed(): void
+    {
+        $this->setSiteHost('example.com');
+        $_SERVER['HTTP_REFERER'] = 'https://example.com:8443/login/';
+
+        $this->assertTrue($this->guard()->check());
+    }
+
+    /**
+     * 10) A foreign host is still rejected if the site host contains a port
+     */
+    public function testForeignRefererIsStillRejectedWithPort(): void
+    {
+        $this->setSiteHost('example.com:8443');
+        $_SERVER['HTTP_REFERER'] = 'https://evil.example:8443/';
+
+        $this->assertFalse($this->guard()->check());
+    }
+
+    /**
+     * 11) A host that only starts with the site host is no match (port handling must not
+     * turn the comparison into a prefix check)
+     */
+    public function testHostThatOnlyStartsWithSiteHostIsRejected(): void
+    {
+        $this->setSiteHost('example.com:8443');
+        $_SERVER['HTTP_REFERER'] = 'https://example.com.evil.example/';
+
+        $this->assertFalse($this->guard()->check());
+    }
+
+    /**
+     * 12) IPv6 hosts with port
+     */
+    public function testIpv6HostWithPortIsAllowed(): void
+    {
+        $this->setSiteHost('[::1]:8080');
+        $_SERVER['HTTP_REFERER'] = 'http://[::1]:8080/form/';
+
+        $this->assertTrue($this->guard()->check());
+    }
+
+    /**
+     * 13) An empty site host (fe CLI) never matches a present Referer
+     */
+    public function testEmptySiteHostRejectsPresentReferer(): void
+    {
+        $this->setSiteHost('');
+        $_SERVER['HTTP_REFERER'] = 'https://example.com/';
+
+        $this->assertFalse($this->guard()->check());
+    }
+
+    /**
+     * 14) getRefererHost() returns the host without port, for log messages
+     */
+    public function testGetRefererHostReturnsHostWithoutPort(): void
+    {
+        $_SERVER['HTTP_REFERER'] = 'https://evil.example:8443/path?x=1';
+
+        $this->assertSame('evil.example', $this->guard()->getRefererHost());
     }
 }

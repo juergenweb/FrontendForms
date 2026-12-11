@@ -2242,3 +2242,16 @@ There were some errors in alert box texts in the German translations that have b
 - The decision which comment assets are needed is now in `FrontendForms::getCommentFieldAssets()`,
   covered by `CommentFieldAssetsTest` (settings never saved / saved with 0 / remove enabled, stars,
   overwrites with `removeJS()`/`removeCSS()` in the template).
+
+## [3.0.7] unreleased
+
+### Bug fixes
+
+- Forms could not be submitted (blank page, no error message) if the site runs on a non-standard
+  port, fe DDEV with `example.ddev.site:8443` in `$config->httpHosts`. `$config->httpHost` then
+  contains the port, while the host of the Referer header never does - the Referer check compared
+  both directly and rejected every submission (issue #36). `RefererGuard` now compares only the
+  host names (IPv6-safe), the port is ignored. A Referer from a foreign host is still rejected.
+- A submission rejected by the CSRF check or the Referer check is now written to the log
+  `frontendforms-security` (form id, Referer host, site host) instead of ending silently.
+- New tests in `RefererGuardTest` for hosts with ports, IPv6 hosts and foreign hosts with the same port.
