@@ -2243,7 +2243,7 @@ There were some errors in alert box texts in the German translations that have b
   covered by `CommentFieldAssetsTest` (settings never saved / saved with 0 / remove enabled, stars,
   overwrites with `removeJS()`/`removeCSS()` in the template).
 
-## [3.0.7] unreleased
+## [3.0.7] 2026-12-11
 
 ### Bug fixes
 
