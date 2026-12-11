@@ -28,6 +28,8 @@ class FrontendForms extends WireData implements Module, ConfigurableModule
 {
     // use an API path to the GitHub repository for the 100 most common passwords
     public const TOP_PASSWORDS = 'https://api.github.com/repos/danielmiessler/SecLists/contents/Passwords/Common-Credentials/2025-199_most_used_passwords.txt';
+    // page of the password list on GitHub - only used as a link in the module configuration
+    public const TOP_PASSWORDS_PAGE = 'https://github.com/danielmiessler/SecLists/blob/master/Passwords/Common-Credentials/2025-199_most_used_passwords.txt';
     // This url contains the commits for the passwords including the dates of the commits (used for last modification date)
     public const LAST_PASSWORDS_MODIFICATION_URL = 'https://api.github.com/repos/danielmiessler/SecLists/commits?path=/Passwords/Common-Credentials/2025-199_most_used_passwords.txt';
 
@@ -3677,8 +3679,11 @@ class FrontendForms extends WireData implements Module, ConfigurableModule
                 $this->_('All passwords were taken from %s (Open Web Application Security Project).'),
                 $osaplink
             ) . '<br>';
-        $url =  $this->getDataFromGitHub(self::TOP_PASSWORDS)->html_url;
-        $gitlink = '<a href="'.$url.'" target="_blank">'.$url.'</a>';
+        // fixed link instead of a GitHub API request on every load of the configuration page:
+        // the request failed whenever GitHub was unreachable or its rate limit (60 requests per
+        // hour without token) was reached - "Attempt to read property html_url on false"
+        $url = self::TOP_PASSWORDS_PAGE;
+        $gitlink = '<a href="' . $url . '" target="_blank">' . $url . '</a>';
         $content .= sprintf($this->_('Source of the passwords: %s'), $gitlink) . '</p><hr>';
         $hintText = '<h3>' . $this->_('Please note:') . '</h3>';
         $hintText .= '<p>' . $this->_('Only passwords that matches your password requirements will be added to the blacklist after pressing the update button or during the automatic update.') . '<br>';

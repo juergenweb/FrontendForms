@@ -2271,3 +2271,11 @@ There were some errors in alert box texts in the German translations that have b
   markup in a placeholder value (even `<script>`) reached the HTML mail unfiltered. The HTML
   version now gets entity-encoded values, the text version keeps the values unchanged.
 - New tests in `MailPlaceholderRegistryTest` and `MailTemplateDispatchTest`.
+
+### Bug fixes
+
+- "Warning: Attempt to read property "html_url" on false" on the module configuration page if
+  GitHub was unreachable or its API rate limit (60 requests per hour without token) was reached.
+  The configuration page requested the GitHub API on every load only to show the link to the
+  password list - the link is now fixed (`FrontendForms::TOP_PASSWORDS_PAGE`), the page no longer
+  depends on GitHub and loads faster. Covered by `ModuleConfigGitHubTest`.
