@@ -49,6 +49,7 @@ You can see FrontendForms in action on the following sites:
 * [surfdacha.com](https://surfdacha.com/en/booking/)
 * [rehamed-reichenbach.de](https://www.rehamed-reichenbach.de/terminvereinbarung/)
 * [foerderschnecke-pfaffenweiler.de](https://foerderschnecke-pfaffenweiler.de/#Kontakt)
+* [https://www.mannikocht.com/](https://www.mannikocht.com/)
 
 ## Table of contents
 * [Installation and Quick-start guide](#installation-and-quick-start-guide)
