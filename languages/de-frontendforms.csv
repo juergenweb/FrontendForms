@@ -731,3 +731,4 @@ User,Benutzer,,site/modules/FrontendForms/FrontendFormsManager.module,8f9bfe9d13
 "If the total number of entries inside the table is higher, the table will be paginated.","Wenn die Gesamtzahl der Einträge in der Tabelle höher ist, wird die Tabelle paginiert.",,site/modules/FrontendForms/FrontendFormsManager.module,cf74d4fba3d676998324ae2e6b7cff1b
 "FrontendForms Manager",=,,site/modules/FrontendForms/FrontendFormsManager.module,1bc4ddb5b62b3fe81a7813f2f322c48a
 "Additional administration page for the FrontendForms module.","Zusätzliche Verwaltungsseite für das FrontendForms-Modul.",,site/modules/FrontendForms/FrontendFormsManager.module,0ff317d3baaddf1705c924fa4c6c040f
+"Show data","Daten anzeigen",,site/modules/FrontendForms/Charts/Chart.php,cb45ab6e85e2e14f58d2b81ba51b0e6e

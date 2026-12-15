@@ -72,6 +72,7 @@ You can see FrontendForms in action on the following sites:
 * [HTML email templates](#email-templates)
 * [Use forms in iframe](#use-forms-in-iframe)
 * [Extra module: FrontendForms Manager](#custom-module-frontendformsmanager)
+* [Charts](#charts)
 * [Inputfield dependencies](#inputfield-dependencies)
 * [Adding forms via placeholders to CKEditor fields](#adding-forms-via-placeholders-to-ckeditor-fields)
 * [Creating multi-step forms](#multi-step-forms)
@@ -3395,6 +3396,45 @@ If you want to uninstall the module, go to the module section and click to unins
 ![Module installation](https://github.com/juergenweb/FrontendForms/blob/main/images/installmodule.png?raw=true)
 
 NOTE: Uninstalling the module also deletes all pages, fields and templates that were created by this module. This means that all questions will be deleted and will no longer be available after uninstalling of the module. Please keep this in mind when uninstalling the module!
+
+## Charts
+
+FrontendForms contains the class `FrontendForms\Chart` for charts with [Chart.js](https://www.chartjs.org). Every module can use it, fe for statistics inside the backend. The FrontendForms Manager uses it for its charts.
+
+Chart.js is shipped with the module (`assets/js/chart.umd.min.js`), nothing is loaded from a CDN. The scripts are added to `$config->scripts` automatically, but only on pages that render a chart.
+
+```php
+$chart = new \FrontendForms\Chart('bar');
+$chart->setTitle($this->_('Registrations per day'))
+    ->setLabels(['12.12.', '13.12.', '14.12.'])
+    ->addDataset($this->_('Registrations'), [34, 21, 18], ['backgroundColor' => '#0d9488'])
+    ->addDataset($this->_('Total'), [34, 55, 73], ['type' => 'line', 'borderColor' => '#4f46e5'])
+    ->setIntegerSteps()
+    ->setHeight(280)
+    ->setDataTable();
+echo $chart->render();
+```
+
+| Method | Purpose |
+|---|---|
+| `__construct(string $type = 'bar')` | Chart type: `bar`, `line`, `pie`, `doughnut` |
+| `setId(string $id)` | Custom id of the canvas; default `ff-chart-1`, `ff-chart-2`, ... |
+| `setTitle(string $title)` | Title above the chart, also the `aria-label` of the canvas |
+| `setLabels(array $labels)` | Labels of the x-axis or of the segments |
+| `addDataset(string $label, array $data, array $options = [])` | A data series; `$options` are passed to Chart.js unchanged (fe `backgroundColor`, `borderColor`, `type` for mixed charts, `stack`) |
+| `setAxisTitles(string $x, string $y)` | Titles of the axes |
+| `setStacked(bool $stacked = true)` | Stacked bars |
+| `setIntegerSteps(bool $on = true)` | Only integers on the value axis, starting at 0 |
+| `setHeight(int $px)` | Height of the chart (default 300px), the width is always 100% |
+| `setOptions(array $options)` | Additional Chart.js options, merged recursively with the defaults (fe `['indexAxis' => 'y']` for horizontal bars) |
+| `setDataTable(bool $on = true)` | Expandable table with all values under the chart (accessibility) |
+| `getConfig(): array` | The complete Chart.js configuration |
+| `render(): string` | The markup of the chart, loads the scripts |
+| `Chart::loadAssets()` | Adds the scripts to `$config->scripts` (once per request) |
+
+`render()` writes no JavaScript: the configuration is stored as JSON in the `data-ff-chart` attribute of the canvas and `assets/js/frontendforms-charts.js` creates the charts on page load. If you insert a chart via Ajax, call `FrontendFormsCharts.init(container)` after inserting it, and call `\FrontendForms\Chart::loadAssets()` on the page itself if it renders no chart on page load.
+
+On the frontend, the scripts are added to `$config->scripts` too, so your template has to output them (as for other modules that use `$config->scripts`).
 
 ## Inputfield dependencies
 

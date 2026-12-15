@@ -472,6 +472,10 @@ if (typeof jQuery !== 'undefined') {
                             // remove pageload container first
                             $('#pageload').remove();
                             $("#questionsstatistic").html(result);
+                            // the response contains only a canvas with the chart configuration
+                            if (window.FrontendFormsCharts) {
+                                window.FrontendFormsCharts.init(document.getElementById('questionsstatistic'));
+                            }
                         },
                         error: function (jqXHR, textStatus, errorThrown) {
                             console.error('FrontendForms statistics request failed:', textStatus, errorThrown);

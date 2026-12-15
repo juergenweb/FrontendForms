@@ -2256,7 +2256,26 @@ There were some errors in alert box texts in the German translations that have b
   `frontendforms-security` (form id, Referer host, site host) instead of ending silently.
 - New tests in `RefererGuardTest` for hosts with ports, IPv6 hosts and foreign hosts with the same port.
 
-## [3.0.8] unreleased
+## [3.1.0] 2026-12-15
+
+### New features
+
+- New class `FrontendForms\Chart` for charts with Chart.js, usable by every module (fe for
+  statistics in the backend). Fluent API: `setTitle()`, `setLabels()`, `addDataset()`,
+  `setAxisTitles()`, `setStacked()`, `setIntegerSteps()`, `setHeight()`, `setOptions()`,
+  `setDataTable()`, `render()`. See the README section "Charts".
+- No inline JavaScript: the configuration is stored as JSON in the `data-ff-chart` attribute of the
+  canvas and initialized by `assets/js/frontendforms-charts.js` (no jQuery). Markup loaded via Ajax
+  only needs `FrontendFormsCharts.init(container)`. Several charts on one page no longer interfere
+  with each other.
+- Chart.js 4.6.3 is shipped with the module (`assets/js/chart.umd.min.js`) instead of being loaded
+  from cdn.jsdelivr.net: no IP addresses are transferred to a CDN (GDPR), the charts work offline
+  and with a strict Content-Security-Policy. The scripts are only loaded on pages that render a chart.
+- FrontendForms Manager 1.2.0 uses the new class for its three charts (question status, question
+  visibility, temporarily blocked IPs). Requires FrontendForms 3.1.0.
+- Optional data table under a chart (`setDataTable()`) for accessibility.
+- Tests in `ChartTest`.
+
 
 ### Security
 

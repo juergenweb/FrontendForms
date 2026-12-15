@@ -3,6 +3,7 @@
 namespace ProcessWire;
 
 use Exception;
+use FrontendForms\Chart;
 use PDO;
 
 /**
@@ -67,11 +68,6 @@ class FrontendFormsManager extends Process implements Module, ConfigurableModule
             'QuestionsStatusChart' => $this->_('This chart indicates how many questions belong to a certain status.'),
             'QuestionsActiveChart' => $this->_('This chart shows how many questions are displayed on the frontend (active) or not (inactive).'),
         ];
-
-        // add the chart.js to the backend
-        $this->wire('config')->scripts->add(
-            'https://cdn.jsdelivr.net/npm/chart.js'
-        );
 
         // get questions with different status
         $this->allQuestions = $this->wire('pages')->find('template=ff_question,include=all');
@@ -366,11 +362,14 @@ class FrontendFormsManager extends Process implements Module, ConfigurableModule
     public function renderQuestionsChart(): string
     {
 
+        // load the chart scripts in any case - the charts after a click on a button come via Ajax
+        Chart::loadAssets();
+
         $out = '<div id="questionsstatistic"></div>';
 
         // page load
-        $out .= '<div id="pageload" style="width:100%;"><p>' . $this->chartTexts['QuestionsStatusChart'] . '</p><canvas id="questions"></canvas></div>';
-        $out .= $this->createQuestionsStatusChart();
+        $out .= '<div id="pageload" style="width:100%;"><p>' . $this->chartTexts['QuestionsStatusChart'] . '</p>'
+            . $this->createQuestionsStatusChart()->render() . '</div>';
 
         $form = $this->modules->get('InputfieldForm');
         $form->action = $this->wire('input')->url; // we submit on the same page
@@ -401,16 +400,32 @@ class FrontendFormsManager extends Process implements Module, ConfigurableModule
     }
 
     /**
-     * Generate the script for showing the status charts
-     * @return string
+     * Create a bar chart for the questions with the default settings of the manager
+     * @param string $title
+     * @param string $xTitle
+     * @param array $labels
+     * @param array $data
+     * @return Chart
      */
-    protected function createQuestionsStatusChart(): string
+    protected function createQuestionsChart(string $title, string $xTitle, array $labels, array $data): Chart
     {
+        return (new Chart('bar'))
+            ->setId('questions') // keep the id of the former charts (CSS, tests)
+            ->setTitle($title)
+            ->setLabels($labels)
+            ->addDataset($this->_('Number of questions'), $data, ['borderWidth' => 1])
+            ->setAxisTitles($xTitle, $this->_('Number of questions'))
+            ->setIntegerSteps();
+    }
 
+    /**
+     * Create the chart showing the number of questions per status
+     * @return Chart
+     */
+    protected function createQuestionsStatusChart(): Chart
+    {
         // run only if questions exist
         if ($this->allQuestions->count) {
-
-            // make a data string out of the array
             $data = [
                 $this->allQuestions->count,
                 $this->publishedQuestions->count,
@@ -418,125 +433,41 @@ class FrontendFormsManager extends Process implements Module, ConfigurableModule
                 $this->hiddenQuestions->count,
                 $this->lockedQuestions->count,
             ];
-
         } else {
             $data = [0, 0, 0, 0, 0];
         }
-        $data = implode(', ', $data);
-        // output the script tag
-        return '<script>
-              const ctx = document.getElementById("questions");
-            
-              new Chart(ctx, {
-                type: "bar",
-                data: {
-                  labels: [' . json_encode($this->_('total')) . ', 
-                  ' . json_encode($this->_('published')) . ',  
-                  ' . json_encode($this->_('unpublished')) . ', 
-                  ' . json_encode($this->_('hidden')) . ', 
-                  ' . json_encode($this->_('locked')) . '],
-                  datasets: [{
-                    label: ' . json_encode($this->_('Number of questions')) . ' ,
-                    data: [' . $data . '],
-                    borderWidth: 1
-                  }]
-                },
-                options: {
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: {
-                                display: true,
-                                text: ' . json_encode($this->_('Number of questions')) . '
-                            },
-                            ticks: {
-                                stepSize: 1
-                            }
-                        },
-                        x: {
-                            title: {
-                                display: true,
-                                text: ' . json_encode($this->_('Status types')) . '
-                            }
-                        }
-                    },
-                    plugins: {
-                        title: {
-                            display: true,
-                            text: ' . json_encode($this->_('Number of question per status and total')) . '
-                        }
-                    }
-                 }   
-                })
-                
-                </script>';
+
+        return $this->createQuestionsChart(
+            $this->_('Number of question per status and total'),
+            $this->_('Status types'),
+            [$this->_('total'), $this->_('published'), $this->_('unpublished'), $this->_('hidden'), $this->_('locked')],
+            $data
+        );
     }
 
     /**
-     * Generate the script for the active/inactive charts
-     * @return string
+     * Create the chart showing the number of active and inactive questions
+     * @return Chart
      */
-    protected function createQuestionsActiveChart(): string
+    protected function createQuestionsActiveChart(): Chart
     {
-
         // run only if questions exist
         if ($this->allQuestions->count) {
-
-            // make a data string out of the array
             $data = [
                 $this->allQuestions->count,
                 $this->activeQuestions->count,
                 $this->inactiveQuestions->count,
             ];
-
         } else {
             $data = [0, 0, 0];
         }
-        $data = implode(', ', $data);
-        // output the script tag
-        return '<script>
-              const ctx = document.getElementById("questions");
-            
-              new Chart(ctx, {
-                type: "bar",
-                data: {
-                  labels: [' . json_encode($this->_('total')) . ', 
-                  ' . json_encode($this->_('active')) . ',  
-                  ' . json_encode($this->_('inactive')) . '],
-                  datasets: [{
-                    label: ' . json_encode($this->_('Number of questions')) . ' ,
-                    data: [' . $data . '],
-                    borderWidth: 1
-                  }]
-                },
-                options: {
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: {
-                                display: true,
-                                text: ' . json_encode($this->_('Number of questions')) . '
-                            },
-                            ticks: {
-                                stepSize: 1
-                            }
-                        },
-                        x: {
-                            title: {
-                                display: true,
-                                text: ' . json_encode($this->_('Visibility types')) . '
-                            }
-                        }
-                    },
-                    plugins: {
-                        title: {
-                            display: true,
-                            text: ' . json_encode($this->_('Number of active and inactive question and total')) . '
-                        }
-                    }
-                 }   
-                })
-                </script>';
+
+        return $this->createQuestionsChart(
+            $this->_('Number of active and inactive question and total'),
+            $this->_('Visibility types'),
+            [$this->_('total'), $this->_('active'), $this->_('inactive')],
+            $data
+        );
     }
 
     /**
@@ -561,13 +492,13 @@ class FrontendFormsManager extends Process implements Module, ConfigurableModule
             'title' => __('FrontendForms Manager', __FILE__),
             'summary' => __('Additional administration page for the FrontendForms module.', __FILE__),
             'author' => 'Jürgen Kern',
-            'version' => '1.1.0',
+            'version' => '1.2.0',
             'icon' => 'area-chart',
             'permanent' => false,
             'autoload' => true,
             'permission' => 'page-edit',
             'requires' => [
-                'FrontendForms',
+                'FrontendForms>=3.1.0',
                 'PHP>=8.0.0',
                 'ProcessWire>=3.0.195'
             ],
@@ -590,17 +521,18 @@ class FrontendFormsManager extends Process implements Module, ConfigurableModule
 
         if ($this->wire('config')->ajax) {
 
-            // load JS depending on button value
-            $input = $this->wire('input');
-            $type = $input->post('type');
-            $out = match ($type) {
+            // render the chart depending on the button value - the canvas contains the whole
+            // configuration, frontendforms-backend.js initializes it after inserting
+            $type = (string)$this->wire('input')->post('type');
+            $chart = match ($type) {
                 'QuestionsStatusChart' => $this->createQuestionsStatusChart(),
                 'QuestionsActiveChart' => $this->createQuestionsActiveChart(),
-                default => '',
+                default => null,
             };
-            // create the canvas for the chart
-            $out .= '<div style="width:100%;"><p>' . ($this->chartTexts[$type] ?? '') . '</p><canvas id="questions"></canvas></div>';
-            return $out;
+            if (!$chart) {
+                return '';
+            }
+            return '<div style="width:100%;"><p>' . ($this->chartTexts[$type] ?? '') . '</p>' . $chart->render() . '</div>';
         } else {
 
             $form = $this->modules->get('InputfieldForm');
@@ -668,92 +600,41 @@ class FrontendFormsManager extends Process implements Module, ConfigurableModule
     {
 
         // page load
-        $out = '<div id="pageload-fac" style="width:100%;"><p>' . $this->_('This chart shows the number of temporarily blocks for the 10 most temporarily blocked IPs in descending order.') . '</p><canvas id="failed-attempts"></canvas></div>';
-        $out .= $this->createFailedAttemptsStatusChart();
-        return $out;
+        return '<div id="pageload-fac" style="width:100%;"><p>' . $this->_('This chart shows the number of temporarily blocks for the 10 most temporarily blocked IPs in descending order.') . '</p>'
+            . $this->createFailedAttemptsStatusChart()->render() . '</div>';
     }
 
     /**
-     * Create the JavaScript for the failed attempts chart on the dashboard page
-     * @return string
+     * Create the chart for the failed attempts on the dashboard page (horizontal bars)
+     * @return Chart
      */
-    protected function createFailedAttemptsStatusChart(): string
+    protected function createFailedAttemptsStatusChart(): Chart
     {
+        // run only if failed attempts exist - only the 10 most blocked IPs
+        $data = $this->failedAttempts ? array_slice($this->failedAttempts, 0, 10, true) : [0];
 
-        // run only if failed attempts exist
-        if ($this->failedAttempts) {
-
-            // slice the array after 10 entries
-            $data = array_slice($this->failedAttempts, 0, 10);
-
-        } else {
-            $data = [0];
-        }
-
-        $keys = array_keys($data);
-        $data = implode(', ', $data);
-
-        $k = [];
-        foreach ($keys as $key) {
-            $k[] = json_encode($key);
-        }
-        $labels = implode(',', $k);
-
-        // output the script tag
-        return '<script>
-                  const fac = document.getElementById("failed-attempts");
-                
-                  new Chart(fac, {
-                    type: "bar",
-                    data: {
-                      labels: [' . $labels . '],
-                      datasets: [{
-                        label: ' . json_encode($this->_('Number of temporary blockings')) . ' ,
-                        data: [' . $data . '],
-                        borderWidth: 1,
-                        backgroundColor: ["rgba(255, 99, 132, 0.2)",
-                        "rgba(175, 155, 178, 0.2)",
-                        "rgba(208, 25, 236, 0.2)",
-                        "rgba(25, 36, 30, 0.2)",
-                        "rgba(201, 203, 207, 0.2)",
-                        "rgba(153, 102, 255, 0.2)",
-                        "rgba(54, 162, 235, 0.2)",
-                        "rgba(75, 192, 192, 0.2)",
-                        "rgba(255, 205, 86, 0.2)",
-                        "rgba(255, 159, 64, 0.2)"],
-                      }],
-                    },
-                    options: {
-                        indexAxis: "y",
-                        scales: {
-                            y: {
-                               title: {
-                                    display: true,
-                                    text: ' . json_encode($this->_('IPs')) . '
-                                } 
-                            },
-                            x: {
-                                
-                                beginAtZero: true,
-                                title: {
-                                    display: true,
-                                    text: ' . json_encode($this->_('Number of temporarily blockings')) . '
-                                },
-                                ticks: {
-                                    stepSize: 1
-                                }                               
-                            }
-                        },
-                        plugins: {
-                            title: {
-                                display: true,
-                                text: ' . json_encode($this->_('Number of temporary blockings')) . '
-                            }
-                        }
-                     }   
-                    })
-                    
-                    </script>';
+        return (new Chart('bar'))
+            ->setId('failed-attempts') // keep the id of the former chart (CSS, tests)
+            ->setTitle($this->_('Number of temporary blockings'))
+            ->setLabels(array_map('strval', array_keys($data)))
+            ->addDataset($this->_('Number of temporary blockings'), array_values($data), [
+                'borderWidth' => 1,
+                'backgroundColor' => [
+                    'rgba(255, 99, 132, 0.2)',
+                    'rgba(175, 155, 178, 0.2)',
+                    'rgba(208, 25, 236, 0.2)',
+                    'rgba(25, 36, 30, 0.2)',
+                    'rgba(201, 203, 207, 0.2)',
+                    'rgba(153, 102, 255, 0.2)',
+                    'rgba(54, 162, 235, 0.2)',
+                    'rgba(75, 192, 192, 0.2)',
+                    'rgba(255, 205, 86, 0.2)',
+                    'rgba(255, 159, 64, 0.2)',
+                ],
+            ])
+            ->setOptions(['indexAxis' => 'y']) // horizontal bars
+            ->setAxisTitles($this->_('Number of temporarily blockings'), $this->_('IPs'))
+            ->setIntegerSteps();
     }
 
 
