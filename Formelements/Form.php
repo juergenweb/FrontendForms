@@ -2533,7 +2533,7 @@ class Form extends Tag
             ) {
                 continue;
             }
-            $fieldValue = $element->getAttribute('value');
+            $fieldValue = $element->normalizeSubmittedValue($element->getAttribute('value'));
             if (is_array($fieldValue)) {
                 $fieldValue = implode(',', $fieldValue);
             }

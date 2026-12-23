@@ -192,6 +192,10 @@ final class FormValueStore
                 } else {
                     $value = $post_values->$name;
                 }
+                // fe the "Not specified" option of the Gender select is stored as empty value
+                if (method_exists($element, 'normalizeSubmittedValue')) {
+                    $value = $element->normalizeSubmittedValue($value);
+                }
             } else {
                 // no element exists -> get the value directly from the POST array
                 $value = $post_values->$name;

@@ -2913,7 +2913,7 @@ These are:
 * SendCopy (Checkbox to force the sending a copy of the text of a contact form to me - class name: SendCopy)
 * Subject (Input text to enter a subject - class name: Subject)
 * Message (Textarea to enter a text - class name: Message)
-* Gender (Select to choose the gender - class name: Gender)
+* Gender (Select to choose the gender - class name: Gender). Options: Please select, Mister, Miss, Not specified. "Not specified" is stored and output as empty value (`getValue()`, `getValues()`, mail placeholders), the field stays required.
 * Username (Input text to enter a username - class name: Username)
 * FileUploadSingle (Input file to upload a single files - class name: FileUploadSingle)
 * FileUploadMultiple (Input file to upload multiple files - class name: FileUploadMultiple)

@@ -816,6 +816,19 @@ abstract class Inputfields extends Element
     }
 
     /**
+     * Convert a submitted value into the value the form stores and outputs (getValue(),
+     * getValues(), mail placeholders). Validation still sees the submitted value.
+     * By default, the value is returned unchanged - fe the Gender select converts its
+     * "Not specified" option into an empty value.
+     * @param mixed $value
+     * @return mixed
+     */
+    public function normalizeSubmittedValue(mixed $value): mixed
+    {
+        return $value;
+    }
+
+    /**
      * Get the default value(s) previously set via setDefaultValue().
      * @return string|array|null
      */

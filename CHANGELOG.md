@@ -2298,3 +2298,16 @@ There were some errors in alert box texts in the German translations that have b
   The configuration page requested the GitHub API on every load only to show the link to the
   password list - the link is now fixed (`FrontendForms::TOP_PASSWORDS_PAGE`), the page no longer
   depends on GitHub and loads faster. Covered by `ModuleConfigGitHubTest`.
+
+## [3.1.1] unreleased
+
+### Changes
+
+- Gender select: the option "Diverse" was replaced by "Not specified" (German: "Keine Angabe").
+  The field stays required: "Not specified" has its own option value (`Gender::NOT_SPECIFIED`), so
+  it differs from "Please select", but it is stored and output as empty value - `getValue()`,
+  `getValues()` and the mail placeholder `[[GENDERVALUE]]` return an empty string. Forms that
+  checked for the value "Diverse" have to be adjusted.
+- New method `Inputfields::normalizeSubmittedValue()` - converts a submitted value into the value
+  the form stores and outputs (validation still sees the submitted value).
+- Tests in `GenderTest`.

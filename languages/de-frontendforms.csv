@@ -460,7 +460,7 @@ Gender,Anrede,,site/modules/FrontendForms/Formelements/Inputelements/Select/defa
 "Please select","Bitte auswählen",,site/modules/FrontendForms/Formelements/Inputelements/Select/defaults/Gender.php,992eda0d64a430fa5c7925d23ef9d0a3
 Mister,Herr,,site/modules/FrontendForms/Formelements/Inputelements/Select/defaults/Gender.php,c4f448df316abb13eb7eada722c57902
 Miss,Frau,,site/modules/FrontendForms/Formelements/Inputelements/Select/defaults/Gender.php,e7ddb7cd777b59610b220bcfa80bd95f
-Diverse,Divers,,site/modules/FrontendForms/Formelements/Inputelements/Select/defaults/Gender.php,e67561dfc51195ce1ac515406291900e
+"Not specified","Keine Angabe",,site/modules/FrontendForms/Formelements/Inputelements/Select/defaults/Gender.php,dd3195ced9c1810388e28ca2b4eb921f
 "ZIP folder(s) must contain at least %s files.","ZIP-Ordner müssen mindestens %s Dateien enthalten.",,site/modules/FrontendForms/Formelements/Inputelements/Inputfields.php,8caf794d4808e4f2a0a78af058b2d1e0
 "ZIP folders may not contain more than %s files.","ZIP-Ordner dürfen nicht mehr als %s Dateien enthalten.",,site/modules/FrontendForms/Formelements/Inputelements/Inputfields.php,f211647a22f8568d71f1ff6d1902497a
 "ZIP files must not exceed a total size of %s when extracted.","ZIP-Dateien dürfen nach dem Extrahieren die Gesamtgröße von %s nicht überschreiten.",,site/modules/FrontendForms/Formelements/Inputelements/Inputfields.php,7bc50f85a0135a21e4bc74849accbc49
@@ -542,7 +542,7 @@ Gender,Anrede,,site/modules/FrontendForms/Formelements/Inputelements/Inputs/defa
 "Please select","Bitte auswählen",,site/modules/FrontendForms/Formelements/Inputelements/Inputs/defaults/Gender.php,992eda0d64a430fa5c7925d23ef9d0a3
 Mister,Herr,,site/modules/FrontendForms/Formelements/Inputelements/Inputs/defaults/Gender.php,c4f448df316abb13eb7eada722c57902
 Miss,Frau,,site/modules/FrontendForms/Formelements/Inputelements/Inputs/defaults/Gender.php,e7ddb7cd777b59610b220bcfa80bd95f
-Diverse,Divers,,site/modules/FrontendForms/Formelements/Inputelements/Inputs/defaults/Gender.php,e67561dfc51195ce1ac515406291900e
+"Not specified","Keine Angabe",,site/modules/FrontendForms/Formelements/Inputelements/Inputs/defaults/Gender.php,dd3195ced9c1810388e28ca2b4eb921f
 Message,Nachricht,,site/modules/FrontendForms/Formelements/Inputelements/Inputs/defaults/Message.php,4c2a8fe7eaf24721cc7a9f0175115bd4
 Reset,Zurücksetzen,,site/modules/FrontendForms/Formelements/Inputelements/Inputs/defaults/ResetButton.php,526d688f37a86d3c3f27d0c5016eb71d
 "Please do not fill out this field","Bitte füllen Sie dieses Feld nicht aus",,site/modules/FrontendForms/Security/HoneypotGuard.php,e02d8cd38e0f708a9633f46793e31a27
