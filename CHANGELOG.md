@@ -2299,7 +2299,7 @@ There were some errors in alert box texts in the German translations that have b
   password list - the link is now fixed (`FrontendForms::TOP_PASSWORDS_PAGE`), the page no longer
   depends on GitHub and loads faster. Covered by `ModuleConfigGitHubTest`.
 
-## [3.1.1] unreleased
+## [3.1.1] 2026-12-23
 
 ### Changes
 
