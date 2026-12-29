@@ -1018,6 +1018,27 @@
         },
         "8d124deed6028b4cb723e877cd8f114e": {
             "text": "Hinweis: Diese globale Einstellung kann f\u00fcr jedes Datei-Upload-Feld individuell \u00fcberschrieben werden, indem die Methode %s f\u00fcr das Upload-Feld verwendet wird."
+        },
+        "a98594e5a169f24fe0c08a707b66f49e": {
+            "text": "Verantwortlicher (Betreiber der Website)"
+        },
+        "2c5e97494e37fd5849255532d054d672": {
+            "text": "Name, Adresse, E-Mail-Adresse und Telefonnummer der Person oder Firma, die laut DSGVO f\u00fcr die Datenverarbeitung verantwortlich ist."
+        },
+        "bb0efce197d9c51bc52d5b5246e983b4": {
+            "text": "Datenschutzbeauftragter"
+        },
+        "f5d6fc6205acfea07a3d4dc130db2f8c": {
+            "text": "Name und Kontaktdaten. Leer lassen, wenn es keinen gibt."
+        },
+        "ae4709331af5f20cefebd3d1e658c73c": {
+            "text": "Zust\u00e4ndige Datenschutzbeh\u00f6rde"
+        },
+        "2975483984c0d7cdfa5b943feb16248c": {
+            "text": "Name, Adresse und Website der Beh\u00f6rde."
+        },
+        "ea3afe25b84a8c4f5342faedea37b485": {
+            "text": "FrontendForms gibt diesen Wert selbst nicht aus, sondern stellt ihn anderen Modulen wie FrontendPrizeDraw und FrontendNewsletter bereit, damit Sie ihn nur einmal eintragen m\u00fcssen."
         }
     }
 }

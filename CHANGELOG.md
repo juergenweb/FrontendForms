@@ -2311,3 +2311,26 @@ There were some errors in alert box texts in the German translations that have b
 - New method `Inputfields::normalizeSubmittedValue()` - converts a submitted value into the value
   the form stores and outputs (validation still sees the submitted value).
 - Tests in `GenderTest`.
+
+## [3.2.0] 2026-12-29
+
+### New features
+
+- Three new optional, multi-language fields in the module configuration under "Data privacy settings":
+  "Controller (operator of the website)" (`input_operator`), "Data protection officer"
+  (`input_privacyofficer`) and "Competent data protection authority" (`input_authority`).
+  FrontendForms does not output them itself - other modules like FrontendPrizeDraw and
+  FrontendNewsletter use them, so they only have to be entered once.
+- New public method `FrontendForms::getPrivacyContact(string $name): string` for other modules
+  (`operator`, `privacyofficer`, `authority`): text in the language of the current user, otherwise
+  of the default language; plain, trimmed text without HTML, not escaped. Unknown names return an
+  empty string. Works on single-language sites too.
+- Existing installations need no reinstallation: missing configuration values return an empty
+  string without warnings.
+- Tests in `PrivacyContactTest`, README section "Privacy contact data for other modules".
+
+### Translations
+
+- German translations for the new fields (CSV and RockLanguage).
+- RockLanguage: "Keine Angabe" for the Gender select (was still "Divers" since 3.1.1) and
+  "Daten anzeigen" for the chart data table (missing since 3.1.0).

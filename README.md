@@ -72,6 +72,7 @@ You can see FrontendForms in action on the following sites:
 * [HTML email templates](#email-templates)
 * [Use forms in iframe](#use-forms-in-iframe)
 * [Extra module: FrontendForms Manager](#custom-module-frontendformsmanager)
+* [Privacy contact data for other modules](#privacy-contact-data-for-other-modules)
 * [Charts](#charts)
 * [Inputfield dependencies](#inputfield-dependencies)
 * [Adding forms via placeholders to CKEditor fields](#adding-forms-via-placeholders-to-ckeditor-fields)
@@ -3396,6 +3397,28 @@ If you want to uninstall the module, go to the module section and click to unins
 ![Module installation](https://github.com/juergenweb/FrontendForms/blob/main/images/installmodule.png?raw=true)
 
 NOTE: Uninstalling the module also deletes all pages, fields and templates that were created by this module. This means that all questions will be deleted and will no longer be available after uninstalling of the module. Please keep this in mind when uninstalling the module!
+
+## Privacy contact data for other modules
+
+In the module configuration under "Data privacy settings" you can enter three contact details, which privacy notices need:
+
+| Configuration field | Name for `getPrivacyContact()` | Content |
+|---|---|---|
+| Controller (operator of the website) | `operator` | Name, address, email address and phone number of the person or company responsible for the data processing according to the GDPR |
+| Data protection officer | `privacyofficer` | Name and contact details - leave empty if there is none |
+| Competent data protection authority | `authority` | Name, address and website of the authority |
+
+All fields are optional, plain text with several lines and multi-language. FrontendForms itself does not output these values. It provides them to other modules such as FrontendPrizeDraw and FrontendNewsletter, so you only have to enter them once.
+
+```php
+$frontendForms = $modules->get('FrontendForms');
+$operator = $frontendForms->getPrivacyContact('operator');
+if ($operator !== '') {
+    echo '<p>' . nl2br($sanitizer->entities($operator)) . '</p>';
+}
+```
+
+`getPrivacyContact(string $name): string` returns the text in the language of the current user. If it is empty in this language, the text of the default language is returned, otherwise an empty string. An unknown name returns an empty string too. The text is plain and trimmed, without HTML, but **not escaped** - escape it in your output.
 
 ## Charts
 

@@ -152,7 +152,7 @@ class FrontendForms extends WireData implements Module, ConfigurableModule
             'summary' => 'Create forms and validate them using the Valitron library.',
             'author' => "Jürgen Kern",
             'href' => 'https://github.com/juergenweb/FrontendForms',
-            'version' => '3.1.1',
+            'version' => '3.2.0',
             'singular' => true,
             'autoload' => true,
             'requires' => ['PHP>=8.0.0', 'ProcessWire>=3.0.194']
@@ -188,6 +188,9 @@ class FrontendForms extends WireData implements Module, ConfigurableModule
             'input_timeformat' => 'H:i a',
             'input_privacy' => '',
             'input_privacypageselect' => 'int',
+            'input_operator' => '',
+            'input_privacyofficer' => '',
+            'input_authority' => '',
             'input_maxAttempts' => 5,
             'input_minTime' => 5,
             'input_maxTime' => 3600,
@@ -562,6 +565,55 @@ class FrontendForms extends WireData implements Module, ConfigurableModule
                 }
             }
         }
+    }
+
+    /**
+     * Names of the contact data for privacy notices, which getPrivacyContact() returns
+     * (configuration fields input_operator, input_privacyofficer, input_authority)
+     */
+    public const PRIVACY_CONTACTS = ['operator', 'privacyofficer', 'authority'];
+
+    /**
+     * Get the contact data for privacy notices entered in the module configuration
+     * ("Data privacy settings"), so other modules like FrontendPrizeDraw or FrontendNewsletter
+     * do not need fields of their own.
+     *
+     * Returns the text in the language of the current user. If it is empty there, the text of
+     * the default language. Plain, trimmed text without HTML - NOT escaped: the calling module
+     * has to escape it for its output (fe nl2br($sanitizer->entities($text))).
+     *
+     * @param string $name - 'operator', 'privacyofficer' or 'authority'
+     * @return string - an empty string for an unknown name or if nothing was entered
+     */
+    public function getPrivacyContact(string $name): string
+    {
+        if (!in_array($name, self::PRIVACY_CONTACTS, true)) {
+            return '';
+        }
+        $fieldName = 'input_' . $name;
+
+        $value = '';
+        $language = $this->wire('languages') ? $this->wire('user')->language : null;
+        if ($language && $language->id && !$language->isDefault()) {
+            $value = $this->privacyContactText($this->get($fieldName . '__' . $language->id));
+        }
+        if ($value === '') {
+            $value = $this->privacyContactText($this->get($fieldName));
+        }
+        return $value;
+    }
+
+    /**
+     * Convert a stored configuration value into plain, trimmed text without HTML
+     * @param mixed $value
+     * @return string
+     */
+    protected function privacyContactText(mixed $value): string
+    {
+        if (!is_string($value)) {
+            return '';
+        }
+        return trim(strip_tags(str_replace(["\r\n", "\r"], "\n", $value)));
     }
 
     /**
@@ -3166,6 +3218,36 @@ class FrontendForms extends WireData implements Module, ConfigurableModule
         $dataPrivacySelect->showIf = 'input_privacypageselect=int';
         $dataPrivacySelect->requiredIf = 'input_privacypageselect=int';
         $fieldset4->add($dataPrivacySelect, $inputfields);
+
+        // Contact data for privacy notices: FrontendForms itself does not output these values,
+        // it provides them to other modules via getPrivacyContact()
+        $providedNote = $this->_('FrontendForms does not output this value itself. It provides it to other modules such as FrontendPrizeDraw and FrontendNewsletter, so you only have to enter it once.');
+        $privacyContactFields = [
+            'input_operator' => [
+                $this->_('Controller (operator of the website)'),
+                $this->_('Name, address, email address and phone number of the person or company responsible for the data processing according to the GDPR.'),
+            ],
+            'input_privacyofficer' => [
+                $this->_('Data protection officer'),
+                $this->_('Name and contact details. Leave empty if there is none.'),
+            ],
+            'input_authority' => [
+                $this->_('Competent data protection authority'),
+                $this->_('Name, address and website of the authority.'),
+            ],
+        ];
+        foreach ($privacyContactFields as $name => [$label, $description]) {
+            $privacyContact = $this->wire('modules')->get('InputfieldTextarea');
+            /** @var InputfieldTextarea $privacyContact */
+            $privacyContact->attr('name', $name);
+            $privacyContact->label = $label;
+            $privacyContact->description = $description;
+            $privacyContact->notes = $providedNote;
+            $privacyContact->attr('rows', 5);
+            $privacyContact->attr('value', (string)$this->get($name)); // single-language sites
+            $this->setLanguageValue($name, $privacyContact); // multi-language sites
+            $fieldset4->add($privacyContact, $inputfields);
+        }
 
         $inputfields->add($fieldset4);
 
