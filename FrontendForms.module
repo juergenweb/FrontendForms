@@ -152,7 +152,7 @@ class FrontendForms extends WireData implements Module, ConfigurableModule
             'summary' => 'Create forms and validate them using the Valitron library.',
             'author' => "Jürgen Kern",
             'href' => 'https://github.com/juergenweb/FrontendForms',
-            'version' => '3.3.0',
+            'version' => '3.4.0',
             'singular' => true,
             'autoload' => true,
             'requires' => ['PHP>=8.0.0', 'ProcessWire>=3.0.194']
@@ -605,6 +605,40 @@ class FrontendForms extends WireData implements Module, ConfigurableModule
     }
 
     /**
+     * Link web addresses and email addresses in an HTML text for the output on the website and
+     * protect the email addresses against spambots - fe for privacy texts of other modules.
+     *
+     * - independent of the setting "Link addresses in emails automatically"
+     * - web addresses (http://, https://, www.) open in a new tab (target="_blank" rel="noopener")
+     * - email addresses do not appear in plain text: the mailto target is stored reversed and
+     *   base64 encoded in the attribute data-ff-mail, a script (added automatically to the page)
+     *   builds the link. Without JavaScript "name [at] domain.at" is shown.
+     * - existing links, attributes, style and script blocks stay unchanged - except existing
+     *   mailto links, which are protected too (an own link text is kept)
+     * - calling it twice on the same text does not create links twice
+     *
+     * Only for the output on the website - not for emails or PDF files.
+     *
+     * @param string $html
+     * @return string
+     */
+    public function linkifyText(string $html): string
+    {
+        return \FrontendForms\EmailProtector::linkify($html);
+    }
+
+    /**
+     * URL of the script for protected email addresses (with the file time as version)
+     * @return string
+     */
+    public function getMailProtectScriptUrl(): string
+    {
+        $file = __DIR__ . '/' . \FrontendForms\EmailProtector::SCRIPT_FILE;
+        return $this->wire('config')->urls->get($this) . \FrontendForms\EmailProtector::SCRIPT_FILE
+            . (is_file($file) ? '?v=' . filemtime($file) : '');
+    }
+
+    /**
      * Convert a stored configuration value into plain, trimmed text without HTML
      * @param mixed $value
      * @return string
@@ -828,6 +862,17 @@ class FrontendForms extends WireData implements Module, ConfigurableModule
      */
     public function ready(): void
     {
+
+        /**
+         * Add the script for protected email addresses (linkifyText()) to every rendered page that
+         * contains such addresses - once, before </body>, without changes to the template
+         */
+        $this->addHookAfter('Page::render', function (HookEvent $event) {
+            $html = $event->return;
+            if (is_string($html) && str_contains($html, 'data-ff-mail=')) {
+                $event->return = \FrontendForms\EmailProtector::injectScript($html, $this->getMailProtectScriptUrl());
+            }
+        });
 
         /**
          * Add a new method "sendAttachments($form)" to the WireMail class

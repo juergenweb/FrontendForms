@@ -101,10 +101,19 @@ class MailAutoLinker
 
     /**
      * Link all addresses inside the visible text of an HTML string
+     *
+     * $options (all optional) - used for the website output (FrontendForms::linkifyText()):
+     * - 'url' => callable(string $href, string $rawText): string - markup of a web link
+     * - 'email' => callable(string $address, string $rawText): string - markup of an email link
+     * - 'mailto' => callable(string $openTag, string $innerHtml): string - replacement for an existing
+     *   <a href="mailto:..."> link (without this option existing links stay unchanged)
+     * $address and $href are decoded, $rawText is the original (encoded) text of the address.
+     *
      * @param string $html
+     * @param array $options
      * @return string
      */
-    public static function linkHtml(string $html): string
+    public static function linkHtml(string $html, array $options = []): string
     {
         $parts = preg_split('/(<!--.*?-->|<![^>]*>|<\?.*?\?>|<\/?[a-zA-Z](?:[^>"\']|"[^"]*"|\'[^\']*\')*>)/s', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
         if ($parts === false) {
@@ -114,9 +123,24 @@ class MailAutoLinker
         // with a body element only its content is changed
         $inBody = !preg_match('/<body\b/i', $html);
         $skipUntil = null; // name of the element whose closing tag ends the skipped area
+        $mailto = null; // existing mailto link, which is collected for the 'mailto' callback
 
         $out = '';
         foreach ($parts as $i => $part) {
+            if ($mailto !== null) { // inside an existing mailto link
+                if ($i % 2 === 1 && preg_match('/^<\/a\s*>/i', $part)) {
+                    $out .= $options['mailto']($mailto[0], $mailto[1]);
+                    $mailto = null;
+                } else {
+                    $mailto[1] .= $part;
+                }
+                continue;
+            }
+            if ($i % 2 === 1 && $inBody && $skipUntil === null && isset($options['mailto'])
+                && preg_match('/^<a\b(?:[^>"\']|"[^"]*"|\'[^\']*\')*\bhref\s*=\s*(["\']?)\s*mailto:/i', $part)) {
+                $mailto = [$part, ''];
+                continue;
+            }
             if ($i % 2 === 1) { // tag or comment
                 $out .= $part;
                 if (!preg_match('/^<(\/?)([a-zA-Z][a-zA-Z0-9-]*)/', $part, $m)) {
@@ -137,7 +161,10 @@ class MailAutoLinker
                 }
                 continue;
             }
-            $out .= ($inBody && $skipUntil === null && $part !== '') ? self::linkText($part) : $part;
+            $out .= ($inBody && $skipUntil === null && $part !== '') ? self::linkText($part, $options) : $part;
+        }
+        if ($mailto !== null) { // mailto link without closing tag: keep it as it was
+            $out .= $mailto[0] . $mailto[1];
         }
         return $out;
     }
@@ -145,29 +172,34 @@ class MailAutoLinker
     /**
      * Link the addresses inside a piece of HTML text (no tags; may contain entities)
      * @param string $text
+     * @param array $options - 'url' and 'email' callbacks, see linkHtml()
      * @return string
      */
-    public static function linkText(string $text): string
+    public static function linkText(string $text, array $options = []): string
     {
         // quick check: nothing to do
         if (stripos($text, 'http') === false && stripos($text, 'www.') === false && !str_contains($text, '@')) {
             return $text;
         }
 
-        $label = '[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?';
+        // letters of all languages are allowed (fe info@bäckerei-müller.at)
+        $label = '[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?';
         $pattern = '~(?<![\w@./\-+%&])(?:'
             . '(?<url>(?:https?://|www\.)[^\s<>"]+)'
-            . '|(?<email>[a-zA-Z0-9._%+\-]+@' . $label . '(?:\.' . $label . ')*\.[a-zA-Z]{2,})(?![\w\-@])'
+            . '|(?<email>[\p{L}\p{N}._%+\-]+@' . $label . '(?:\.' . $label . ')*\.\p{L}{2,})(?![\w\-@])'
             . ')~iu';
 
-        return (string)preg_replace_callback($pattern, function (array $m): string {
+        return (string)preg_replace_callback($pattern, function (array $m) use ($options): string {
             if (($m['email'] ?? '') !== '') {
                 $email = $m['email'];
                 if (str_starts_with($email, '.') || str_contains($email, '..')) {
                     return $email;
                 }
-                $href = 'mailto:' . html_entity_decode($email, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                return '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '">' . $email . '</a>';
+                $address = html_entity_decode($email, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                if (isset($options['email'])) {
+                    return $options['email']($address, $email);
+                }
+                return '<a href="' . htmlspecialchars('mailto:' . $address, ENT_QUOTES, 'UTF-8') . '">' . $email . '</a>';
             }
             [$raw, $rest] = self::splitUrl($m['url']);
             $decoded = html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -175,6 +207,9 @@ class MailAutoLinker
             $host = parse_url($href, PHP_URL_HOST);
             if (!is_string($host) || $host === '' || (stripos($decoded, 'www.') === 0 && !str_contains(substr($host, 4), '.'))) {
                 return $m['url']; // no valid address
+            }
+            if (isset($options['url'])) {
+                return $options['url']($href, $raw) . $rest;
             }
             return '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '">' . $raw . '</a>' . $rest;
         }, $text);

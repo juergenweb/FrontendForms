@@ -73,6 +73,7 @@ You can see FrontendForms in action on the following sites:
 * [Use forms in iframe](#use-forms-in-iframe)
 * [Extra module: FrontendForms Manager](#custom-module-frontendformsmanager)
 * [Privacy contact data for other modules](#privacy-contact-data-for-other-modules)
+* [Link and protect addresses on the website](#link-and-protect-addresses-on-the-website)
 * [Charts](#charts)
 * [Inputfield dependencies](#inputfield-dependencies)
 * [Adding forms via placeholders to CKEditor fields](#adding-forms-via-placeholders-to-ckeditor-fields)
@@ -3442,6 +3443,24 @@ if ($operator !== '') {
 ```
 
 `getPrivacyContact(string $name): string` returns the text in the language of the current user. If it is empty in this language, the text of the default language is returned, otherwise an empty string. An unknown name returns an empty string too. The text is plain and trimmed, without HTML, but **not escaped** - escape it in your output.
+
+## Link and protect addresses on the website
+
+`linkifyText()` links web addresses and email addresses in an HTML text for the output on the website and protects the email addresses against spambots. Other modules use it fe for their privacy texts.
+
+```php
+echo $modules->get('FrontendForms')->linkifyText($html);
+```
+
+* web addresses (`http://`, `https://`, `www.`) become links, which open in a new tab (`target="_blank" rel="noopener"`)
+* email addresses never appear in plain text in the source code: the mailto target is stored reversed and base64 encoded in the attribute `data-ff-mail`. The script `assets/js/frontendforms-mailprotect.js` builds the mailto link and shows the address as link text. Without JavaScript "name [at] domain.at" is shown.
+* existing links, attributes, style and script blocks stay unchanged - except existing `mailto:` links, which are protected too. An own link text is kept.
+* calling it twice on the same text does not create links twice
+* it is independent of the setting "Link addresses in emails automatically" and uses the same recognition rules (punctuation, brackets, entities, umlauts)
+
+The script is added automatically before `</body>` of every page that contains protected addresses - once, without changes to your template. It also works for content added later, fe in dialogs or via Ajax. It only uses its own attributes, so it does not interfere with other email protection scripts (fe TextformatterMkEmail).
+
+Use `linkifyText()` only for the output on the website - emails and PDF files need plain links.
 
 ## Charts
 

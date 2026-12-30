@@ -2351,3 +2351,23 @@ There were some errors in alert box texts in the German translations that have b
 - Works for all HTML mails rendered by FrontendForms, with every template and without one, also with
   WireMailPHPMailer. The template markup is not reformatted (no DOM parsing).
 - New class `FrontendForms\MailAutoLinker`, tests in `MailAutoLinkTest`, German translations.
+
+## [3.4.0] 2026-12-30
+
+### New features
+
+- New public method `FrontendForms::linkifyText(string $html): string` for the output on the website
+  (fe privacy texts of other modules): links web addresses (new tab, `rel="noopener"`) and email
+  addresses and protects the email addresses against spambots. Independent of the setting "Link
+  addresses in emails automatically".
+- Email addresses do not appear in plain text: the mailto target is stored reversed and base64
+  encoded in `data-ff-mail`, the new script `assets/js/frontendforms-mailprotect.js` builds the link.
+  Without JavaScript "name [at] domain.at" is shown. Existing mailto links are protected too, an own
+  link text is kept; other existing links, attributes, style and script blocks stay unchanged.
+- The script is added automatically before `</body>` of pages with protected addresses (once, no
+  template changes) and also works in dialogs and content added later (MutationObserver). It uses its
+  own attributes and does not interfere with TextformatterMkEmail.
+- New class `FrontendForms\EmailProtector`. The recognition is done by `MailAutoLinker`, which now
+  accepts callbacks for the link markup and recognizes email addresses with umlauts
+  (fe info@bäckerei-müller.at) - also in emails.
+- Tests in `LinkifyTextTest`.
