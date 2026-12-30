@@ -1039,6 +1039,18 @@
         },
         "ea3afe25b84a8c4f5342faedea37b485": {
             "text": "FrontendForms gibt diesen Wert selbst nicht aus, sondern stellt ihn anderen Modulen wie FrontendPrizeDraw und FrontendNewsletter bereit, damit Sie ihn nur einmal eintragen m\u00fcssen."
+        },
+        "1e531caa09001a887460cc653a75006e": {
+            "text": "Adressen in E-Mails automatisch verlinken"
+        },
+        "703a552aef7284d653b2eeba2d250721": {
+            "text": "Webadressen und E-Mail-Adressen in HTML-E-Mails anklickbar machen"
+        },
+        "56a20775052f9543d59f4a1a21c302df": {
+            "text": "Adressen, die mit http:\/\/, https:\/\/ oder www. beginnen, werden zu Links, E-Mail-Adressen zu mailto-Links. Ge\u00e4ndert wird nur der sichtbare Text von HTML-E-Mails, die FrontendForms rendert, die reine Textversion bleibt unver\u00e4ndert."
+        },
+        "4dde4bb7032f2e334b12b2bb5da5ba85": {
+            "text": "Kann bei jeder E-Mail mit der Methode autoLink() des WireMail-Objekts \u00fcbersteuert werden."
         }
     }
 }

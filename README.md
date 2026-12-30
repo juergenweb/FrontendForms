@@ -1660,6 +1660,7 @@ These methods can only be used on certain input fields and not at all.
 | [sendAttachment()](#sendattachment---send-files-via-the-wiremail-class)  | send files via the WireMail class  |
 | [setMultiple()](#setmultiple---for-file-input-fields)  | Create an upload field for just a single file or for multiple files  |
 | [mailTemplate()](#mailtemplate---changedisable-the-usage-of-an-email-template-manually)  | change/disable the usage of an email template manually  |
+| [autoLink()](#autolink---make-web-and-email-addresses-in-a-mail-clickable)  | make web and email addresses in the HTML version of a mail clickable (or not)  |
 | [useForm()](#useform---assign-a-mail-to-a-specific-form)  | assign a mail to a specific form (placeholders and email template of this form are used)  |
 | [showClearLink()](#showclearlink---show-or-hide-a-link-to-clear-a-file-input-field)  | show/hide all files for upload under the file upload field  |
 | [getClearLink()](#getclearlink---get-the-link-object-described-in-the-previous-method-for-further-manipulations)  | get the link object for the clear input link for further manipulations  |
@@ -1809,6 +1810,28 @@ $m->mailTemplate('template1,html'); // use template1.html for sending emails wit
 $m = wireMail();
 $m->mailTemplate('none'); // disable the usage of email templates for sending emails with this form
 ```
+
+#### autoLink() - make web and email addresses in a mail clickable
+This is a new method for the WireMail class. If enabled, web addresses and email addresses in the HTML version of a mail rendered by FrontendForms become clickable:
+
+* addresses starting with `http://` or `https://` become links, addresses starting with `www.` become links with `https://` as target
+* email addresses become `mailto:` links
+* only the visible text of the body is changed - never existing links, attributes, comments, style or script blocks or the head of the template
+* punctuation and closing brackets at the end do not belong to the link (`(see https://example.com).`), brackets inside the address stay (`https://en.wikipedia.org/wiki/Foo_(bar)`)
+* HTML entities like `&amp;` inside addresses are handled correctly, nothing is escaped twice
+* no other protocols (ftp:, javascript:,...) are linked
+* the plain text version of the mail stays unchanged
+
+It works with every email template and without one. The global setting is in the module configuration ("Link addresses in emails automatically", disabled by default). This method overwrites it for a single mail:
+
+```php
+$m = wireMail();
+$m->autoLink('on'); // link the addresses in this mail
+$m->autoLink('off'); // do not link the addresses in this mail
+$m->autoLink('inherit'); // use the setting of the module configuration (default)
+```
+
+Invalid values count as `'inherit'`. The method returns the mail object, so it can be chained.
 
 #### useForm() - assign a mail to a specific form
 This is a new method for the WireMail class. It tells FrontendForms which form a mail belongs to, so that the placeholders and the email template settings of this form are used for this mail.

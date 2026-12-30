@@ -2334,3 +2334,20 @@ There were some errors in alert box texts in the German translations that have b
 - German translations for the new fields (CSV and RockLanguage).
 - RockLanguage: "Keine Angabe" for the Gender select (was still "Divers" since 3.1.1) and
   "Daten anzeigen" for the chart data table (missing since 3.1.0).
+
+## [3.3.0] 2026-12-30
+
+### New features
+
+- Web addresses and email addresses in HTML mails can be made clickable automatically: new setting
+  "Link addresses in emails automatically" in the module configuration (email settings, disabled by
+  default) and the new WireMail method `$mail->autoLink('inherit'|'on'|'off')` to overwrite it per mail
+  (default `'inherit'`, invalid values count as `'inherit'`).
+- `http://` and `https://` addresses become links, `www.` addresses links to `https://`, email
+  addresses `mailto:` links. Only the visible text of the body is changed - not existing links,
+  attributes, comments, style or script blocks or the head. Punctuation and closing brackets at the
+  end do not belong to the link, brackets inside the address stay. Entities like `&amp;` are handled
+  without double escaping. No other protocols are linked. The plain text version stays unchanged.
+- Works for all HTML mails rendered by FrontendForms, with every template and without one, also with
+  WireMailPHPMailer. The template markup is not reformatted (no DOM parsing).
+- New class `FrontendForms\MailAutoLinker`, tests in `MailAutoLinkTest`, German translations.

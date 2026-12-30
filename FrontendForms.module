@@ -152,7 +152,7 @@ class FrontendForms extends WireData implements Module, ConfigurableModule
             'summary' => 'Create forms and validate them using the Valitron library.',
             'author' => "Jürgen Kern",
             'href' => 'https://github.com/juergenweb/FrontendForms',
-            'version' => '3.2.0',
+            'version' => '3.3.0',
             'singular' => true,
             'autoload' => true,
             'requires' => ['PHP>=8.0.0', 'ProcessWire>=3.0.194']
@@ -184,6 +184,7 @@ class FrontendForms extends WireData implements Module, ConfigurableModule
             'input_ajaxformsubmission' => 0,
             'input_hideProgressBar' => 0,
             'input_emailTemplate' => 'template_1.html',
+            'input_autolink' => 0,
             'input_dateformat' => 'Y-m-d',
             'input_timeformat' => 'H:i a',
             'input_privacy' => '',
@@ -905,6 +906,21 @@ class FrontendForms extends WireData implements Module, ConfigurableModule
                 throw new WireException('WireMail::useForm() expects an instance of FrontendForms\\Form.');
             }
             $mail->set(\FrontendForms\MailTemplateRenderer::MAIL_FORM_PROPERTY, $form);
+            $event->return = $mail;
+            return $mail;
+        });
+
+        /**
+         * Additional Hook method to make web and email addresses in the HTML version of this mail
+         * clickable or not - overwrites the setting of the module configuration
+         * Usage: $mail->autoLink('on'); // 'inherit' (default: module configuration), 'on', 'off'
+         * Invalid values count as 'inherit'
+         */
+        wire()->addHookMethod('WireMail::autoLink', function ($event) {
+            $mail = $event->object;
+            /** @var WireMail $mail */
+            $mail->set(\FrontendForms\MailAutoLinker::MAIL_PROPERTY,
+                \FrontendForms\MailAutoLinker::normalizeMode($event->arguments(0) ?? 'inherit'));
             $event->return = $mail;
             return $mail;
         });
@@ -2126,6 +2142,7 @@ class FrontendForms extends WireData implements Module, ConfigurableModule
             'input_ajaxformsubmission' => ['$form->useAjax(true); // true, false'],
             'input_hideProgressBar' => ['$form->showProgressbar(true); // true, false'],
             'input_emailTemplate' => ['$mail->mailTemplate("template_2.html"); // has to be added to the WireMail object not to the form'],
+            'input_autolink' => ['$mail->autoLink("on"); // inherit, on, off - has to be added to the WireMail object not to the form'],
             'input_useIPBan' => ['$form->useIPBan(false); // true, false',],
             'input_preventIPs' => [
                 '$form->useIPBan(false); // true, false',
@@ -3175,6 +3192,17 @@ class FrontendForms extends WireData implements Module, ConfigurableModule
             $emailTemplate->notes = $this->_('If you are using FrontendForms with the PW WireMail class to send emails, you can use a HTML email template by adding the mailTemplate() method to the WireMail object. Can be overwritten on each form.');
             $fieldset3->add($emailTemplate, $inputfields);
         }
+
+        // make web and email addresses in HTML mails clickable
+        $autoLink = $this->wire('modules')->get('InputfieldCheckbox');
+        /** @var InputfieldCheckbox $autoLink */
+        $autoLink->attr('name', 'input_autolink');
+        $autoLink->label = $this->_('Link addresses in emails automatically');
+        $autoLink->label2 = $this->_('Make web addresses and email addresses in HTML emails clickable');
+        $autoLink->description = $this->_('Addresses starting with http://, https:// or www. become links, email addresses become mailto links. Only the visible text of HTML emails rendered by FrontendForms is changed, the plain text version stays unchanged.');
+        $autoLink->notes = $this->_('Can be overwritten on each mail with the autoLink() method of the WireMail object.');
+        $autoLink->attr('checked', (int)$this->get('input_autolink') === 1 ? 'checked' : '');
+        $fieldset3->add($autoLink, $inputfields);
 
         $inputfields->add($fieldset3);
 

@@ -1110,7 +1110,13 @@ class Form extends Tag
 
     public function renderTemplate(HookEvent $event): Module|Wire|WireArray|WireData
     {
-        return $this->mailTemplateRenderer->renderTemplate($event);
+        $mail = $this->mailTemplateRenderer->renderTemplate($event);
+        // make web and email addresses clickable - after the template was added, so it works
+        // with every template (and without one); the text version stays unchanged
+        if ($mail instanceof WireMail) {
+            MailAutoLinker::apply($mail, (int)($this->frontendforms['input_autolink'] ?? 0) === 1);
+        }
+        return $mail;
     }
 
     /**
