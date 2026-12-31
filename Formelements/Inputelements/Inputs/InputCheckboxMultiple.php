@@ -133,12 +133,17 @@ class InputCheckboxMultiple extends Input
             $inputId = $name . '-' . $key;
 
             $checkbox->setAttribute('id', $inputId);
-            $checkbox->getLabel()->setAttribute('class', 'uk-form-label uk-display-inline-block');
 
             if ($appendLabel) {
-                $checkbox->getLabel()
-                    ->setAttribute('for', $inputId)
-                    ->setAttribute('class', 'uk-margin-small-right');
+                $checkbox->getLabel()->setAttribute('for', $inputId);
+            }
+            
+            if ($this->markupType === 'uikit3.json') {
+                if ($appendLabel) {
+                    $checkbox->getLabel()->setAttribute('class', 'uk-margin-small-right');
+                } else {
+                    $checkbox->getLabel()->setAttribute('class', 'uk-form-label uk-display-inline-block');
+                }
             }
 
             if ($isRequired) {
