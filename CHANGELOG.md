@@ -2372,7 +2372,7 @@ There were some errors in alert box texts in the German translations that have b
   (fe info@bäckerei-müller.at) - also in emails.
 - Tests in `LinkifyTextTest`.
 
-## [3.4.1] unreleased
+## [3.4.1] 2027-01-01
 
 ### Bug fixes
 
