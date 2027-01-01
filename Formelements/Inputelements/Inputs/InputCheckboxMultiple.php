@@ -137,12 +137,13 @@ class InputCheckboxMultiple extends Input
             if ($appendLabel) {
                 $checkbox->getLabel()->setAttribute('for', $inputId);
             }
-            
+
+            // UIkit classes only for the UIkit framework (same classes as before and as for radio
+            // buttons - setAttribute() adds classes, it does not replace them)
             if ($this->markupType === 'uikit3.json') {
+                $checkbox->getLabel()->setAttribute('class', 'uk-form-label uk-display-inline-block');
                 if ($appendLabel) {
                     $checkbox->getLabel()->setAttribute('class', 'uk-margin-small-right');
-                } else {
-                    $checkbox->getLabel()->setAttribute('class', 'uk-form-label uk-display-inline-block');
                 }
             }
 

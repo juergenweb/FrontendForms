@@ -2371,3 +2371,13 @@ There were some errors in alert box texts in the German translations that have b
   accepts callbacks for the link markup and recognizes email addresses with umlauts
   (fe info@bäckerei-müller.at) - also in emails.
 - Tests in `LinkifyTextTest`.
+
+## [3.4.1] unreleased
+
+### Bug fixes
+
+- Checkbox groups (`InputCheckboxMultiple`) added the UIkit classes `uk-form-label uk-display-inline-block`
+  (and `uk-margin-small-right` with appended labels) to the labels for every framework. They are now
+  only added for UIkit, as for radio buttons already. Thanks to @xXxhaxmeister42xXx for the pull
+  request #37. The UIkit output stays unchanged.
+- Tests for the label classes per framework in `InputCheckboxMultipleTest`.

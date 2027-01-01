@@ -222,4 +222,63 @@ final class InputCheckboxMultipleTest extends TestCase
 
         $this->assertStringNotContainsString('data-multicheckbox', $out);
     }
+
+    // --- label classes per framework (PR #37) ---
+
+    /**
+     * Opening tag of the first label of a rendered checkbox group
+     */
+    private function firstLabel(string $framework, bool $appendLabel): string
+    {
+        $field = new InputCheckboxMultiple('labels');
+        (new \ReflectionProperty($field, 'markupType'))->setValue($field, $framework);
+        $field->addOption('A', 'a');
+        $field->addOption('B', 'b');
+        if ($appendLabel) {
+            $field->appendLabel(true);
+        }
+        preg_match('/<label[^>]*>/', $field->renderInputCheckboxMultiple(), $m);
+        return $m[0] ?? '';
+    }
+
+    public static function frameworkProvider(): array
+    {
+        return [
+            'none' => ['none.json', false],
+            'none, appended label' => ['none.json', true],
+            'bootstrap5' => ['bootstrap5.json', false],
+            'bootstrap5, appended label' => ['bootstrap5.json', true],
+            'pico2' => ['pico2.json', false],
+        ];
+    }
+
+    /**
+     * No UIkit classes without UIkit
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('frameworkProvider')]
+    public function testNoUikitClassesWithoutUikit(string $framework, bool $appendLabel): void
+    {
+        $this->assertStringNotContainsString('uk-', $this->firstLabel($framework, $appendLabel));
+    }
+
+    public function testUikitLabelClasses(): void
+    {
+        $label = $this->firstLabel('uikit3.json', false);
+        $this->assertStringContainsString('class="uk-form-label uk-display-inline-block"', $label);
+    }
+
+    /**
+     * UIkit with appended label: all three classes, as before and as for radio buttons
+     */
+    public function testUikitAppendedLabelKeepsAllClasses(): void
+    {
+        $label = $this->firstLabel('uikit3.json', true);
+        $this->assertStringContainsString('class="uk-form-label uk-display-inline-block uk-margin-small-right"', $label);
+        $this->assertStringContainsString('for="labels-0"', $label);
+    }
+
+    public function testAppendedLabelKeepsForAttributeWithoutUikit(): void
+    {
+        $this->assertStringContainsString('for="labels-0"', $this->firstLabel('none.json', true));
+    }
 }
